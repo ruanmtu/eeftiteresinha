@@ -1,0 +1,13 @@
+Options -Indexes
+DirectoryIndex index.php
+
+# Bloqueia arquivos que não devem ser públicos
+<FilesMatch "\.(sql|md|json|example\.php|lock|yml)$">
+    Require all denied
+</FilesMatch>
+
+# Força HTTPS
+RewriteEngine On
+RewriteCond %{HTTPS} !=on
+RewriteCond %{HTTP:X-Forwarded-Proto} !https
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]

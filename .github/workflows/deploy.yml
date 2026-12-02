@@ -1,0 +1,39 @@
+name: Deploy Hostinger
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Criar app/config.php a partir dos secrets
+        env:
+          DB_HOST: ${{ secrets.DB_HOST }}
+          DB_NAME: ${{ secrets.DB_NAME }}
+          DB_USER: ${{ secrets.DB_USER }}
+          DB_PASS: ${{ secrets.DB_PASS }}
+        run: |
+          php -r '
+            $e = fn($k) => var_export((string)getenv($k), true);
+            file_put_contents("app/config.php", "<?php\nconst DB_HOST = ".$e("DB_HOST").";\nconst DB_NAME = ".$e("DB_NAME").";\nconst DB_USER = ".$e("DB_USER").";\nconst DB_PASS = ".$e("DB_PASS").";\n");
+          '
+
+      - uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          port: ${{ secrets.FTP_PORT }}
+          protocol: ftp
+          server-dir: ${{ secrets.FTP_SERVER_DIR }}
+          exclude: |
+            **/.git*
+            **/.git*/**
+            .github/**
+            database.sql
+            README.md
+            exemplo.json

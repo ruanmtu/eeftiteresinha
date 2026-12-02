@@ -1,0 +1,2 @@
+# Nada dentro de app/ pode ser acessado pelo navegador
+Require all denied
