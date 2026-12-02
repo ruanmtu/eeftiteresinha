@@ -57,11 +57,10 @@ topo($um ? 'Declaração' : 'Declarações', $um ? $alunos[0]['nome'] . ' · ' .
     <p class="vazio">&nbsp;</p>
     <div class="dc-assina">
         <p>_________________________________________</p>
-        <p>Nome do(a) diretor(a)</p>
-        <p>Carimbo do diretor(a)</p>
+        <p>Diretor(a) Escolar</p>
+        <p class="vazio">&nbsp;</p>
         <p>_________________________________________</p>
-        <p>Nome do(a) secretário(a)</p>
-        <p>Carimbo do secretário(a)</p>
+        <p>Secretário(a) Escolar</p>
     </div>
 </div></section>
 <?php endforeach; ?>

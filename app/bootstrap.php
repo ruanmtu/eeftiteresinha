@@ -265,7 +265,7 @@ const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julh
 
 function data_extenso(DateTimeInterface $d): string
 {
-    return $d->format('j') . ' de ' . MESES[(int)$d->format('n') - 1] . ' de ' . $d->format('Y');
+    return $d->format('d') . ' de ' . MESES[(int)$d->format('n') - 1] . ' de ' . $d->format('Y');
 }
 
 /** Modelo único da declaração (Word com marcadores {{campo}}). */
