@@ -6,7 +6,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $acao = $_POST['acao'] ?? '';
     if ($acao === 'gerais') {
         config_set('escola_padrao', mb_substr(trim((string)($_POST['escola_padrao'] ?? '')), 0, 200));
-        config_set('casas_decimais', (string)max(0, min(2, (int)($_POST['casas_decimais'] ?? 1))));
         $min = converter_nota($_POST['media_minima'] ?? '6');
         config_set('media_minima', (string)($min ?? 6));
         flash('Configurações salvas.');
@@ -34,9 +33,7 @@ topo('Configurações', 'Escola, médias e a sua senha.', '<a class="btn btn-lig
     <div class="sl-card-corpo">
         <div class="row g-3">
             <div class="col-md-6"><label class="form-label">Escola padrão (vai na declaração)</label><input class="form-control" type="text" name="escola_padrao" value="<?= e(config_get('escola_padrao', 'EEFTI Teresinha Cavalcante Dantas')) ?>"></div>
-            <div class="col-md-3"><label class="form-label">Casas decimais nas médias</label>
-                <select class="form-select" name="casas_decimais"><?php foreach ([0, 1, 2] as $c): ?><option<?= casas_decimais() === $c ? ' selected' : '' ?>><?= $c ?></option><?php endforeach; ?></select></div>
-            <div class="col-md-3"><label class="form-label">Média mínima (destaque em vermelho)</label><input class="form-control" type="text" name="media_minima" value="<?= e(config_get('media_minima', '6')) ?>"></div>
+            <div class="col-md-6"><label class="form-label">Média mínima (destaque em vermelho)</label><input class="form-control" type="text" name="media_minima" value="<?= e(config_get('media_minima', '6')) ?>"></div>
         </div>
         <div class="mt-3"><button class="btn btn-primary" type="submit"><i class="bi bi-check2"></i>Salvar</button></div>
     </div>

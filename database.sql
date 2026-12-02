@@ -78,5 +78,4 @@ CREATE TABLE IF NOT EXISTS login_tentativas (
 
 -- Configurações iniciais
 INSERT IGNORE INTO configuracoes (chave, valor) VALUES
-    ('escola_padrao', 'EEFTI Teresinha Cavalcante Dantas'),
-    ('casas_decimais', '1');
+    ('escola_padrao', 'EEFTI Teresinha Cavalcante Dantas');

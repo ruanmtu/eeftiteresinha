@@ -237,7 +237,7 @@ function pegar_flashes(): array
 
 function casas_decimais(): int
 {
-    return max(0, min(2, (int)config_get('casas_decimais', '1')));
+    return 2; // médias sempre com 2 casas decimais (ex.: 8,33)
 }
 
 function formatar_nota(?float $v): string
