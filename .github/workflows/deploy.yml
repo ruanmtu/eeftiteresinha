@@ -34,19 +34,19 @@ jobs:
             echo "Secrets do banco não cadastrados: o app/config.php do servidor será mantido como está."
           fi
 
-      - uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          port: 21
-          protocol: ftp
-          server-dir: ./
-          dangerous-clean-slate: false
-          exclude: |
-            **/.git*
-            **/.git*/**
-            .github/**
-            database.sql
-            README.md
-            exemplo.json
+      - name: Enviar por FTP (lftp) para a pasta do subdomínio
+        env:
+          S: ${{ secrets.FTP_SERVER }}
+          U: ${{ secrets.FTP_USERNAME }}
+          P: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          sudo apt-get -qq install -y lftp > /dev/null
+          lftp -u "$U","$P" "$S" -e "
+            set ftp:ssl-allow no; set ftp:passive-mode on;
+            set net:max-retries 6; set net:reconnect-interval-base 5; set net:timeout 30;
+            mirror -R --verbose --parallel=2 --no-perms \
+              --exclude-glob .git* --exclude-glob .github/ \
+              --exclude-glob database.sql --exclude-glob README.md --exclude-glob exemplo.json \
+              ./ ./;
+            bye"
+          echo "Publicado em: https://eeftiteresinha.eeepvenceslau.com.br"
