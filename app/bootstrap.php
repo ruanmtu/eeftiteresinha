@@ -7,6 +7,49 @@ declare(strict_types=1);
 date_default_timezone_set('America/Fortaleza');
 mb_internal_encoding('UTF-8');
 
+if (PHP_VERSION_ID < 80100) {
+    http_response_code(500);
+    exit('Este sistema precisa de PHP 8.1 ou mais novo (o servidor está com ' . PHP_VERSION
+        . '). No hPanel: Avançado → Configuração do PHP → escolha 8.2 ou 8.3.');
+}
+
+/** Mostra a causa do erro em vez de uma tela 500 genérica. */
+function pagina_de_erro(string $titulo, string $detalhe): never
+{
+    http_response_code(500);
+    header('Content-Type: text/html; charset=utf-8');
+    echo '<!doctype html><meta charset="utf-8"><title>Erro</title>'
+       . '<div style="font:16px system-ui;max-width:720px;margin:10vh auto;padding:24px;border:1px solid #f2c2bd;background:#fdecea;border-radius:10px">'
+       . '<h2 style="margin-top:0;color:#b3261e">' . htmlspecialchars($titulo) . '</h2>'
+       . '<p>' . $detalhe . '</p></div>';
+    exit;
+}
+
+set_exception_handler(function (Throwable $e) {
+    error_log((string)$e);
+    $msg = $e->getMessage();
+    if ($e instanceof PDOException) {
+        if (str_contains($msg, '42S02') || stripos($msg, "doesn't exist") !== false || stripos($msg, 'no such table') !== false) {
+            pagina_de_erro('As tabelas do banco ainda não foram criadas',
+                'Abra o phpMyAdmin do banco configurado em <code>app/config.php</code>, vá na aba <b>SQL</b>, cole o conteúdo do arquivo <code>database.sql</code> e clique em Executar.');
+        }
+        if (str_contains($msg, '1045') || stripos($msg, 'Access denied') !== false) {
+            pagina_de_erro('Usuário ou senha do banco incorretos',
+                'Confira <code>DB_USER</code> e <code>DB_PASS</code> em <code>app/config.php</code> (hPanel → Bancos de dados). Se esqueceu a senha do banco, troque-a no hPanel e atualize o arquivo.');
+        }
+        if (str_contains($msg, '1049') || stripos($msg, 'Unknown database') !== false) {
+            pagina_de_erro('Banco de dados não encontrado',
+                'O nome em <code>DB_NAME</code> (<code>app/config.php</code>) não existe. Copie o nome exato do hPanel → Bancos de dados (ex.: u128975241_declaracoes).');
+        }
+        if (str_contains($msg, '2002') || stripos($msg, 'Connection refused') !== false || stripos($msg, 'getaddrinfo') !== false) {
+            pagina_de_erro('Não foi possível conectar ao servidor do banco',
+                'Confira <code>DB_HOST</code> em <code>app/config.php</code>. Na Hostinger normalmente é <code>localhost</code>.');
+        }
+        pagina_de_erro('Erro no banco de dados', htmlspecialchars($msg));
+    }
+    pagina_de_erro('Erro no sistema', htmlspecialchars($msg) . '<br><small>' . htmlspecialchars(basename($e->getFile())) . ':' . $e->getLine() . '</small>');
+});
+
 $configFile = __DIR__ . '/config.php';
 if (!is_file($configFile)) {
     http_response_code(500);
@@ -14,6 +57,16 @@ if (!is_file($configFile)) {
 }
 require $configFile;
 require_once __DIR__ . '/disciplinas.php';
+
+if (defined('DB_PASS') && DB_PASS === 'troque-esta-senha') {
+    pagina_de_erro('Configure o banco de dados',
+        'O arquivo <code>app/config.php</code> ainda está com os valores de exemplo. Edite-o no Gerenciador de arquivos e coloque '
+        . 'o host, nome do banco, usuário e senha do MySQL (hPanel → Bancos de dados).');
+}
+if (!class_exists('ZipArchive')) {
+    pagina_de_erro('Extensão "zip" do PHP desativada',
+        'No hPanel: Avançado → Configuração do PHP → Extensões PHP → marque <b>zip</b> e salve.');
+}
 
 // ---------------------------------------------------------------------------
 // Sessão
