@@ -1,33 +1,9 @@
 <?php
 require __DIR__ . '/app/carregar.php';
 exigir_login();
-garantir_modelo_padrao();
 
-$data = DateTime::createFromFormat('!Y-m-d', (string)($_GET['data'] ?? '')) ?: new DateTime('today');
-
-if (!empty($_GET['aluno'])) {
-    $alunos = q('SELECT * FROM alunos WHERE id = ?', [(int)$_GET['aluno']])->fetchAll();
-    $turmaId = $alunos ? (int)$alunos[0]['turma_id'] : 0;
-} else {
-    $turmaId = (int)($_GET['turma'] ?? 0);
-    $alunos = q('SELECT * FROM alunos WHERE turma_id = ? ORDER BY nome', [$turmaId])->fetchAll();
-}
-$turma = q('SELECT * FROM turmas WHERE id = ?', [$turmaId])->fetch();
-if (!$turma || !$alunos) {
-    http_response_code(404);
-    exit('Nada para gerar.');
-}
-$modeloId = (int)($turma['modelo_id'] ?? 0) ?: modelo_padrao_id();
-$st = db()->prepare('SELECT arquivo FROM modelos WHERE id = ?');
-$st->execute([$modeloId]);
-$modelo = $st->fetchColumn();
-if (is_resource($modelo)) {
-    $modelo = stream_get_contents($modelo);
-}
-if (!$modelo) {
-    http_response_code(500);
-    exit('Modelo de declaração não encontrado. Envie um em Modelos.');
-}
+[$turma, $alunos, $data] = carregar_pedido();
+$modelo = modelo_docx();
 
 function enviar(string $conteudo, string $nome, string $tipo): never
 {

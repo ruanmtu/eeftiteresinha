@@ -2,15 +2,12 @@
 require __DIR__ . '/app/carregar.php';
 require __DIR__ . '/app/prompt_ia.php';
 exigir_login();
-garantir_modelo_padrao();
 
-$modelos = q('SELECT id, nome, padrao FROM modelos ORDER BY padrao DESC, nome')->fetchAll();
 $form = [
     'texto'      => '',
     'turma'      => '',
     'escola'     => config_get('escola_padrao', 'EEFTI Teresinha Cavalcante Dantas'),
     'ano_letivo' => date('Y'),
-    'modelo_id'  => (string)(modelo_padrao_id() ?? ''),
 ];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -34,12 +31,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($turma === '') {
             throw new InvalidArgumentException('Informe o nome da turma (no formulário ou no campo "turma" do JSON).');
         }
-        $modeloId = (int)$form['modelo_id'] ?: modelo_padrao_id();
 
         db()->beginTransaction();
-        q('INSERT INTO turmas (turma, escola, ano_letivo, modelo_id, usuario_id, json_original, criado_em)
-           VALUES (?, ?, ?, ?, ?, ?, ?)',
-          [mb_substr($turma, 0, 100), mb_substr($escola, 0, 200), mb_substr($ano, 0, 20), $modeloId,
+        q('INSERT INTO turmas (turma, escola, ano_letivo, usuario_id, json_original, criado_em)
+           VALUES (?, ?, ?, ?, ?, ?)',
+          [mb_substr($turma, 0, 100), mb_substr($escola, 0, 200), mb_substr($ano, 0, 20),
            $_SESSION['usuario_id'], $form['texto'], agora()]);
         $turmaId = (int)db()->lastInsertId();
         foreach ($alunos as $a) {
@@ -103,15 +99,9 @@ topo('Importar turma', 'Cole o JSON que a IA gerou a partir dos boletins.'); ?>
     <div class="sl-card-cab"><h2><i class="bi bi-building"></i>Dados da turma</h2><small>Se ficar vazio, usa o que veio no JSON.</small></div>
     <div class="sl-card-corpo">
         <div class="row g-3">
-            <div class="col-md-3"><label class="form-label" for="turma">Turma</label><input class="form-control" type="text" id="turma" name="turma" value="<?= e($form['turma']) ?>" placeholder="9º Ano A"></div>
+            <div class="col-md-4"><label class="form-label" for="turma">Turma</label><input class="form-control" type="text" id="turma" name="turma" value="<?= e($form['turma']) ?>" placeholder="9º Ano A"></div>
             <div class="col-md-2"><label class="form-label" for="ano_letivo">Ano letivo</label><input class="form-control" type="text" id="ano_letivo" name="ano_letivo" value="<?= e($form['ano_letivo']) ?>"></div>
-            <div class="col-md-4"><label class="form-label" for="escola">Escola (vai na declaração)</label><input class="form-control" type="text" id="escola" name="escola" value="<?= e($form['escola']) ?>"></div>
-            <div class="col-md-3"><label class="form-label" for="modelo_id">Modelo de declaração</label>
-                <select class="form-select" id="modelo_id" name="modelo_id">
-                <?php foreach ($modelos as $m): ?>
-                    <option value="<?= (int)$m['id'] ?>"<?= (string)$m['id'] === $form['modelo_id'] ? ' selected' : '' ?>><?= e($m['nome']) ?></option>
-                <?php endforeach; ?>
-                </select></div>
+            <div class="col-md-6"><label class="form-label" for="escola">Escola (vai na declaração)</label><input class="form-control" type="text" id="escola" name="escola" value="<?= e($form['escola']) ?>"></div>
         </div>
         <div class="sl-ia-acoes"><button class="btn btn-primary sl-ia-preencher" type="submit"><i class="bi bi-cloud-arrow-up"></i>Importar turma</button></div>
     </div>

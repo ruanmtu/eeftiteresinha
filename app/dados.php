@@ -179,3 +179,22 @@ function abrev_disciplina(string $nome): string
             'Matemática' => 'Mat.', 'Ciências' => 'Ciên.', 'História' => 'Hist.', 'Geografia' => 'Geo.',
             'Ensino Religioso' => 'E. Rel.'][$nome] ?? $nome;
 }
+
+/** Turma, alunos e data pedidos na URL (?turma=ID ou ?aluno=ID, &data=AAAA-MM-DD). */
+function carregar_pedido(): array
+{
+    $data = DateTime::createFromFormat('!Y-m-d', (string)($_GET['data'] ?? '')) ?: new DateTime('today');
+    if (!empty($_GET['aluno'])) {
+        $alunos = q('SELECT * FROM alunos WHERE id = ?', [(int)$_GET['aluno']])->fetchAll();
+        $turmaId = $alunos ? (int)$alunos[0]['turma_id'] : 0;
+    } else {
+        $turmaId = (int)($_GET['turma'] ?? 0);
+        $alunos = q('SELECT * FROM alunos WHERE turma_id = ? ORDER BY nome', [$turmaId])->fetchAll();
+    }
+    $turma = q('SELECT * FROM turmas WHERE id = ?', [$turmaId])->fetch();
+    if (!$turma || !$alunos) {
+        http_response_code(404);
+        exit('Nada para gerar.');
+    }
+    return [$turma, $alunos, $data];
+}

@@ -59,7 +59,8 @@ $medias = medias_do_aluno($id);
 $turma = q('SELECT turma FROM turmas WHERE id = ?', [$turmaId])->fetchColumn();
 topo('Editar aluno', (string)$turma,
      '<a class="btn btn-light" href="turma.php?id=' . $turmaId . '"><i class="bi bi-arrow-left"></i>Voltar para a turma</a>'
-   . '<a class="btn btn-primary" href="baixar.php?aluno=' . $id . '"><i class="bi bi-printer"></i>Baixar declaração</a>'); ?>
+   . '<a class="btn btn-primary" href="declaracao.php?aluno=' . $id . '&amp;pdf=1"><i class="bi bi-file-earmark-pdf"></i>PDF</a>'
+   . '<a class="btn btn-primary" href="baixar.php?aluno=' . $id . '"><i class="bi bi-file-earmark-word"></i>Word</a>'); ?>
 <form method="post">
 <?= csrf_campo() ?>
 <div class="sl-card">

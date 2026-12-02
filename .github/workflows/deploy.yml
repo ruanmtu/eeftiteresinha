@@ -46,7 +46,7 @@ jobs:
           lftp -u "$U","$P" "$S" -e "
             set ftp:ssl-allow no; set ftp:passive-mode on;
             set net:max-retries 6; set net:reconnect-interval-base 5; set net:timeout 30;
-            rm -r -f .git;
+            rm -r -f .git; rm -f modelos.php assets/style.css;
             mirror -R --verbose --parallel=2 --no-perms \
               --exclude-glob .git/ --exclude-glob .github/ --exclude-glob .gitignore \
               --exclude-glob database.sql --exclude-glob README.md --exclude-glob exemplo.json \

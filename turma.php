@@ -16,11 +16,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($nome === '') {
             flash('O nome da turma não pode ficar vazio.', 'erro');
         } else {
-            q('UPDATE turmas SET turma = ?, escola = ?, ano_letivo = ?, modelo_id = ? WHERE id = ?', [
+            q('UPDATE turmas SET turma = ?, escola = ?, ano_letivo = ? WHERE id = ?', [
                 mb_substr($nome, 0, 100),
                 mb_substr(trim((string)($_POST['escola'] ?? '')), 0, 200),
                 mb_substr(trim((string)($_POST['ano_letivo'] ?? '')), 0, 20),
-                (int)($_POST['modelo_id'] ?? 0) ?: modelo_padrao_id(),
                 $id,
             ]);
             flash('Dados da turma atualizados.');
@@ -35,7 +34,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $alunos = q('SELECT * FROM alunos WHERE turma_id = ? ORDER BY nome', [$id])->fetchAll();
-$modelos = q('SELECT id, nome FROM modelos ORDER BY padrao DESC, nome')->fetchAll();
 $minima = (float)str_replace(',', '.', config_get('media_minima', '6'));
 
 $faltas = 0;
@@ -50,7 +48,7 @@ topo($turma['turma'], trim($turma['escola'] . ' · ' . $turma['ano_letivo'] . ' 
     <input type="hidden" name="turma" value="<?= $id ?>">
     <div class="sl-gerar2-topo">
         <span class="sl-gerar2-ic"><i class="bi bi-file-earmark-word"></i></span>
-        <div><h2>Gerar declarações</h2><p>No modelo da escola, com a tabela de médias preenchida. Uma declaração por página.</p></div>
+        <div><h2>Gerar declarações</h2><p>No modelo da escola, em PDF ou Word, uma declaração por página.</p></div>
     </div>
     <div class="sl-gerar2-corpo">
         <?php if ($faltas): ?><div class="sl-aviso atencao"><i class="bi bi-exclamation-triangle-fill"></i><span><b><?= $faltas ?> aluno(s)</b> com matrícula ou média faltando (traço vermelho na tabela). Complete em Editar antes de imprimir.</span></div><?php endif; ?>
@@ -58,9 +56,10 @@ topo($turma['turma'], trim($turma['escola'] . ' · ' . $turma['ano_letivo'] . ' 
             <div class="g-data"><label class="form-label" for="data"><i class="bi bi-calendar3"></i>Data da declaração</label><input class="form-control" type="date" id="data" name="data" value="<?= date('Y-m-d') ?>"></div>
         </div>
         <div class="sl-gerar2-acoes">
-            <button class="btn btn-primary sl-gerar2-btn" type="submit"><i class="bi bi-file-earmark-arrow-down"></i>Baixar todas (Word)</button>
-            <button class="btn btn-light sl-gerar2-btn" style="box-shadow:none!important" type="submit" name="zip" value="1"><i class="bi bi-file-zip"></i>Separadas (.zip)</button>
-            <small><i class="bi bi-info-circle"></i>Abra no Word e imprima.</small>
+            <button class="btn btn-primary sl-gerar2-btn" type="submit" formaction="declaracao.php" name="pdf" value="1"><i class="bi bi-file-earmark-pdf"></i>Baixar PDF</button>
+            <button class="btn btn-primary sl-gerar2-btn" type="submit"><i class="bi bi-file-earmark-word"></i>Baixar Word</button>
+            <button class="btn btn-light sl-gerar2-btn" style="box-shadow:none!important" type="submit" formaction="declaracao.php"><i class="bi bi-printer"></i>Ver e imprimir</button>
+            <button class="btn btn-light sl-gerar2-btn" style="box-shadow:none!important" type="submit" name="zip" value="1"><i class="bi bi-file-zip"></i>Word separado (.zip)</button>
         </div>
     </div>
 </form>
@@ -82,7 +81,8 @@ topo($turma['turma'], trim($turma['escola'] . ' · ' . $turma['ano_letivo'] . ' 
                 <?php endforeach; ?>
                 <td class="num" style="white-space:nowrap">
                     <a class="sl-acao" href="aluno.php?id=<?= (int)$a['id'] ?>" title="Editar"><i class="bi bi-pencil"></i></a>
-                    <a class="sl-imprimir" href="baixar.php?aluno=<?= (int)$a['id'] ?>" title="Baixar declaração"><i class="bi bi-printer"></i></a>
+                    <a class="sl-imprimir" href="declaracao.php?aluno=<?= (int)$a['id'] ?>&amp;pdf=1" title="Baixar PDF"><i class="bi bi-file-earmark-pdf"></i></a>
+                    <a class="sl-imprimir" href="baixar.php?aluno=<?= (int)$a['id'] ?>" title="Baixar Word"><i class="bi bi-file-earmark-word"></i></a>
                 </td>
             </tr>
         <?php endforeach; ?>
@@ -101,13 +101,7 @@ topo($turma['turma'], trim($turma['escola'] . ' · ' . $turma['ano_letivo'] . ' 
             <div class="col-md-4"><label class="form-label">Turma</label><input class="form-control" type="text" name="turma" value="<?= e($turma['turma']) ?>" required></div>
             <div class="col-md-3"><label class="form-label">Ano letivo</label><input class="form-control" type="text" name="ano_letivo" value="<?= e($turma['ano_letivo']) ?>"></div>
             <div class="col-md-5"><label class="form-label">Escola</label><input class="form-control" type="text" name="escola" value="<?= e($turma['escola']) ?>"></div>
-            <div class="col-md-8"><label class="form-label">Modelo</label>
-                <select class="form-select" name="modelo_id">
-                <?php foreach ($modelos as $mo): ?>
-                    <option value="<?= (int)$mo['id'] ?>"<?= (int)$mo['id'] === (int)$turma['modelo_id'] ? ' selected' : '' ?>><?= e($mo['nome']) ?></option>
-                <?php endforeach; ?>
-                </select></div>
-            <div class="col-md-4 d-flex align-items-end"><button class="btn btn-primary w-100" type="submit"><i class="bi bi-check2"></i>Salvar</button></div>
+            <div class="col-12"><button class="btn btn-primary" type="submit"><i class="bi bi-check2"></i>Salvar</button></div>
         </div>
     </div>
 </form>

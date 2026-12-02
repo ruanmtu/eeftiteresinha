@@ -27,14 +27,6 @@ function docx_trocar(string $xml, array $campos): string
     }, $xml);
 }
 
-/** Lista os marcadores encontrados em um modelo (para conferência na tela de modelos). */
-function docx_marcadores(string $conteudo): array
-{
-    $xml = docx_ler_parte($conteudo, 'word/document.xml');
-    preg_match_all('/\{\{\s*([\p{L}\w]+)\s*\}\}/u', docx_normalizar_marcadores($xml), $m);
-    return array_values(array_unique(array_map('mb_strtolower', $m[1])));
-}
-
 function docx_ler_parte(string $conteudo, string $parte): string
 {
     $tmp = tempnam(sys_get_temp_dir(), 'dcx');

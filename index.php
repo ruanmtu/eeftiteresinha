@@ -3,11 +3,10 @@ require __DIR__ . '/app/carregar.php';
 exigir_login();
 
 $turmas = q(
-    'SELECT t.*, m.nome AS modelo_nome, COUNT(a.id) AS qtd
+    'SELECT t.id, t.turma, t.escola, t.ano_letivo, t.criado_em, COUNT(a.id) AS qtd
        FROM turmas t
        LEFT JOIN alunos a ON a.turma_id = t.id
-       LEFT JOIN modelos m ON m.id = t.modelo_id
-      GROUP BY t.id, t.turma, t.escola, t.ano_letivo, t.modelo_id, t.usuario_id, t.json_original, t.criado_em, m.nome
+      GROUP BY t.id, t.turma, t.escola, t.ano_letivo, t.criado_em
       ORDER BY t.id DESC'
 )->fetchAll();
 
@@ -44,7 +43,8 @@ topo('Turmas', 'Turmas importadas e declarações prontas para baixar.',
                 <td data-c="Importada"><?= e(date('d/m/Y H:i', strtotime($t['criado_em']))) ?></td>
                 <td class="num">
                     <a class="sl-acao" href="turma.php?id=<?= (int)$t['id'] ?>" title="Abrir turma"><i class="bi bi-eye"></i></a>
-                    <a class="sl-imprimir" href="baixar.php?turma=<?= (int)$t['id'] ?>" title="Baixar declarações (Word)"><i class="bi bi-file-earmark-arrow-down"></i></a>
+                    <a class="sl-imprimir" href="declaracao.php?turma=<?= (int)$t['id'] ?>&amp;pdf=1" title="Baixar declarações em PDF"><i class="bi bi-file-earmark-pdf"></i></a>
+                    <a class="sl-imprimir" href="baixar.php?turma=<?= (int)$t['id'] ?>" title="Baixar declarações em Word"><i class="bi bi-file-earmark-word"></i></a>
                 </td>
             </tr>
         <?php endforeach; ?>

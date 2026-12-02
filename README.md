@@ -18,10 +18,19 @@ automaticamente o modelo de declaração (.docx) da escola, um aluno por página
 3. Confira a turma (traços vermelhos = dado faltando; clique em Editar).
 4. Baixe as declarações: um único Word com todos os alunos ou um .zip com um arquivo por aluno.
 
+## Declarações
+
+- **PDF:** botão "Baixar PDF" (turma inteira ou um aluno). O PDF é montado no navegador, em A4, igual ao modelo do Word.
+- **Word:** um arquivo com todos os alunos (um por página) ou um .zip com um arquivo por aluno.
+- **Imprimir:** "Ver e imprimir" abre as folhas na tela; use Ctrl+P (margens: nenhuma).
+
 ## Modelo
 
-O modelo fica em `modelos/modelo_padrao.docx` e é copiado para o banco no primeiro uso.
-Campos disponíveis: `{{nome}}`, `{{matricula}}`, `{{escola}}`, `{{turma}}`, `{{ano_letivo}}`, `{{data}}`,
-`{{data_extenso}}`, `{{media_geral}}` e um por disciplina (`{{lingua_portuguesa}}`, `{{arte}}`, `{{educacao_fisica}}`,
-`{{lingua_inglesa}}`, `{{matematica}}`, `{{ciencias}}`, `{{historia}}`, `{{geografia}}`, `{{ensino_religioso}}`).
-Para mudar o layout, baixe o modelo em **Modelos**, edite no Word mantendo os campos e envie de novo.
+Há um modelo único: `modelos/modelo_padrao.docx`. Para mudar o texto, edite esse arquivo no Word mantendo os campos
+`{{nome}}`, `{{matricula}}`, `{{escola}}`, `{{data_extenso}}` e um por disciplina (`{{lingua_portuguesa}}`, `{{arte}}`,
+`{{educacao_fisica}}`, `{{lingua_inglesa}}`, `{{matematica}}`, `{{ciencias}}`, `{{historia}}`, `{{geografia}}`,
+`{{ensino_religioso}}`). A versão em PDF fica em `declaracao.php` e precisa ser ajustada junto.
+
+## Usuários
+
+Em **Usuários**: criar (com a senha que você definir), editar o e-mail/usuário e a senha, e excluir.

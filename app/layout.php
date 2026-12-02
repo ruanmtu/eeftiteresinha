@@ -19,10 +19,11 @@ function cabeca_html(string $titulo): void
 
 function usuario_atual(): array
 {
-    $nome = (string)($_SESSION['usuario'] ?? '');
+    $login = (string)($_SESSION['usuario'] ?? '');
+    $nome = preg_replace('/@.*/', '', $login) ?: $login;
     $partes = preg_split('/[\s._-]+/', trim($nome)) ?: [];
     $ini = mb_strtoupper(implode('', array_map(fn($p) => mb_substr($p, 0, 1), array_slice(array_filter($partes), 0, 2))));
-    return ['nome' => $nome, 'iniciais' => $ini !== '' ? $ini : '?'];
+    return ['nome' => $nome, 'login' => $login, 'iniciais' => $ini !== '' ? $ini : '?'];
 }
 
 function topo(string $titulo, string $subtitulo = '', string $acoes_cab = ''): void
@@ -33,18 +34,17 @@ function topo(string $titulo, string $subtitulo = '', string $acoes_cab = ''): v
         'Declarações' => [
             ['index.php', 'grid-1x2', 'Turmas', $total],
             ['importar.php', 'stars', 'Importar com a IA', 0],
-            ['modelos.php', 'file-earmark-word', 'Modelos', 0],
         ],
         'Minha conta' => [
             ['configuracoes.php#senha', 'key', 'Trocar senha', 0],
         ],
         'Administração' => [
-            ['configuracoes.php#usuarios', 'person-badge', 'Usuários', 0],
+            ['usuarios.php', 'person-badge', 'Usuários', 0],
             ['configuracoes.php', 'sliders', 'Configurações', 0],
         ],
     ];
     $aqui = basename($_SERVER['SCRIPT_NAME'] ?? '');
-    if (in_array($aqui, ['turma.php', 'aluno.php'], true)) {
+    if (in_array($aqui, ['turma.php', 'aluno.php', 'declaracao.php'], true)) {
         $aqui = 'index.php';
     }
     $av = fn(string $cl) => '<span class="avatar ' . $cl . '" aria-hidden="true">' . e($u['iniciais']) . '</span>';
@@ -94,7 +94,7 @@ function topo(string $titulo, string $subtitulo = '', string $acoes_cab = ''): v
         <div class="pn-largura pn-barra-linha">
             <a class="pn-logo sl-cabmarca" href="index.php" aria-label="Declarações · página inicial"><img src="assets/img/logo-branca.png" alt="EEEP Venceslau Vieira Batista" width="1400" height="451"><span class="sl-marca-sel">Declarações <b><?= date('Y') ?></b></span></a>
             <nav class="pn-atalhos" aria-label="Atalhos">
-                <?php foreach ([['index.php', 'house-door', 'Turmas'], ['importar.php', 'stars', 'Importar'], ['modelos.php', 'file-earmark-word', 'Modelos']] as [$h, $i, $r]): ?>
+                <?php foreach ([['index.php', 'house-door', 'Turmas'], ['importar.php', 'stars', 'Importar']] as [$h, $i, $r]): ?>
                     <a href="<?= $h ?>" class="<?= $aqui === $h ? 'ativo' : '' ?>"><i class="bi bi-<?= $i ?>"></i><span><?= $r ?></span></a>
                 <?php endforeach; ?>
             </nav>
@@ -114,13 +114,14 @@ function topo(string $titulo, string $subtitulo = '', string $acoes_cab = ''): v
                     <div class="um2-capa">
                         <span class="um2-deco" aria-hidden="true"></span>
                         <span class="um2-foto"><?= $av('avatar-lg') ?><i class="um2-on" title="Conectado"></i></span>
-                        <div class="um2-quem"><strong><?= e($u['nome']) ?></strong><span class="um2-cargo">Secretaria escolar</span><small>Sistema de declarações</small></div>
+                        <div class="um2-quem"><strong><?= e($u['nome']) ?></strong><span class="um2-cargo">Secretaria escolar</span><small><?= e($u['login']) ?></small></div>
                     </div>
                     <div class="um2-nivel"><i class="bi bi-shield-check"></i><span>Nível de acesso</span><b>Administrador</b></div>
                     <nav class="um2-itens">
                         <a href="configuracoes.php#senha"><i class="bi bi-key"></i><span>Trocar senha<small>Segurança do acesso</small></span><em class="bi bi-chevron-right"></em></a>
                         <a href="index.php"><i class="bi bi-grid-1x2"></i><span>Turmas<small><?= $total ?> turma(s) importada(s)</small></span><em class="bi bi-chevron-right"></em></a>
-                        <a href="configuracoes.php"><i class="bi bi-sliders"></i><span>Configurações<small>Escola, médias e usuários</small></span><em class="bi bi-chevron-right"></em></a>
+                        <a href="usuarios.php"><i class="bi bi-person-badge"></i><span>Usuários<small>Criar, editar e excluir</small></span><em class="bi bi-chevron-right"></em></a>
+                        <a href="configuracoes.php"><i class="bi bi-sliders"></i><span>Configurações<small>Escola e médias</small></span><em class="bi bi-chevron-right"></em></a>
                     </nav>
                     <a class="um2-sair" href="logout.php" data-sair><i class="bi bi-box-arrow-right"></i>Sair do sistema</a>
                 </div>
@@ -165,7 +166,7 @@ function rodape(): void
             </div>
             <nav class="rodape-col" aria-label="Declarações">
                 <h3>Declarações <?= date('Y') ?></h3>
-                <?php foreach ([['grid-1x2', 'Turmas', 'index.php'], ['stars', 'Importar com a IA', 'importar.php'], ['file-earmark-word', 'Modelos', 'modelos.php'], ['sliders', 'Configurações', 'configuracoes.php']] as [$ic, $r, $h]): ?>
+                <?php foreach ([['grid-1x2', 'Turmas', 'index.php'], ['stars', 'Importar com a IA', 'importar.php'], ['person-badge', 'Usuários', 'usuarios.php'], ['sliders', 'Configurações', 'configuracoes.php']] as [$ic, $r, $h]): ?>
                     <a href="<?= $h ?>"><span class="rd-i"><i class="bi bi-<?= $ic ?>"></i></span><?= $r ?></a>
                 <?php endforeach; ?>
             </nav>
@@ -249,7 +250,7 @@ function tela_entrada(string $titulo, string $caixa): void
             <ul class="lx-recursos">
                 <li><span><i class="bi bi-stars"></i></span><div><b>Ler com a IA</b><small>Boletins viram médias por disciplina</small></div></li>
                 <li><span><i class="bi bi-table"></i></span><div><b>Conferência</b><small>Dados faltando aparecem em destaque</small></div></li>
-                <li><span><i class="bi bi-file-earmark-word"></i></span><div><b>Declarações</b><small>No modelo da escola, uma por página</small></div></li>
+                <li><span><i class="bi bi-file-earmark-word"></i></span><div><b>Declarações</b><small>Em PDF ou Word, no modelo da escola</small></div></li>
             </ul>
         </div>
     </section>

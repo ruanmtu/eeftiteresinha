@@ -7,7 +7,7 @@ if (existe_usuario()) {
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $usuario = trim((string)($_POST['usuario'] ?? ''));
+    $usuario = mb_strtolower(trim((string)($_POST['usuario'] ?? '')));
     $senha = (string)($_POST['senha'] ?? '');
     if ($usuario === '' || mb_strlen($usuario) > 60) {
         flash('Informe um nome de usuário (até 60 caracteres).', 'erro');
@@ -32,8 +32,8 @@ ob_start(); ?>
     <?= aviso_entrada() ?>
     <form method="post" novalidate data-entrar>
         <?= csrf_campo() ?>
-        <label for="usuario">Usuário</label>
-        <div class="lx-campo"><i class="bi bi-person"></i><input type="text" id="usuario" name="usuario" maxlength="60" placeholder="Ex.: secretaria" required autofocus></div>
+        <label for="usuario">E-mail</label>
+        <div class="lx-campo"><i class="bi bi-envelope"></i><input type="text" id="usuario" name="usuario" maxlength="60" inputmode="email" placeholder="seu@email.com" required autofocus></div>
         <label for="senha">Senha (mínimo 8 caracteres)</label>
         <div class="lx-campo"><i class="bi bi-lock"></i><input type="password" id="senha" name="senha" minlength="8" autocomplete="new-password" placeholder="Crie uma senha" required>
             <button type="button" id="verSenha" class="lx-ver" aria-label="Mostrar senha" aria-pressed="false"><i class="bi bi-eye-fill"></i></button></div>

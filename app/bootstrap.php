@@ -268,25 +268,12 @@ function data_extenso(DateTimeInterface $d): string
     return $d->format('j') . ' de ' . MESES[(int)$d->format('n') - 1] . ' de ' . $d->format('Y');
 }
 
-/** Garante que exista ao menos um modelo (carrega o modelo padrão do repositório). */
-function garantir_modelo_padrao(): void
+/** Modelo único da declaração (Word com marcadores {{campo}}). */
+function modelo_docx(): string
 {
-    if (q('SELECT 1 FROM modelos LIMIT 1')->fetchColumn()) {
-        return;
-    }
     $arq = __DIR__ . '/../modelos/modelo_padrao.docx';
     if (!is_file($arq)) {
-        return;
+        pagina_de_erro('Modelo da declaração não encontrado', 'Falta o arquivo <code>modelos/modelo_padrao.docx</code> no servidor.');
     }
-    $st = db()->prepare('INSERT INTO modelos (nome, arquivo, padrao, criado_em) VALUES (?, ?, 1, ?)');
-    $st->bindValue(1, 'Declaração 9º ano - EEFTI Teresinha Cavalcante Dantas');
-    $st->bindValue(2, file_get_contents($arq), PDO::PARAM_LOB);
-    $st->bindValue(3, agora());
-    $st->execute();
-}
-
-function modelo_padrao_id(): ?int
-{
-    $id = q('SELECT id FROM modelos ORDER BY padrao DESC, id ASC LIMIT 1')->fetchColumn();
-    return $id === false ? null : (int)$id;
+    return (string)file_get_contents($arq);
 }

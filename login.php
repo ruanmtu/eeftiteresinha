@@ -25,7 +25,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             redirecionar('index.php');
         }
         registrar_falha_login();
-        flash('Usuário ou senha incorretos.', 'erro');
+        flash('E-mail ou senha não conferem.', 'erro');
     }
     redirecionar('login.php');
 }
@@ -34,12 +34,12 @@ ob_start(); ?>
 <div class="lx-caixa" id="telaEntrar">
     <img class="lx-logo" src="assets/img/logo-escola-2026.png" alt="EEEP Venceslau Vieira Batista" width="1367" height="438">
     <h2>Entrar na conta</h2>
-    <p class="lx-sub">Declarações escolares: use o usuário e a senha cadastrados pela secretaria.</p>
+    <p class="lx-sub">Declarações escolares: use o e-mail e a senha cadastrados pela secretaria.</p>
     <?= aviso_entrada() ?>
     <form method="post" novalidate data-entrar>
         <?= csrf_campo() ?>
-        <label for="usuario">Usuário</label>
-        <div class="lx-campo"><i class="bi bi-person"></i><input type="text" id="usuario" name="usuario" autocomplete="username" placeholder="Seu usuário" required autofocus></div>
+        <label for="usuario">E-mail</label>
+        <div class="lx-campo"><i class="bi bi-envelope"></i><input type="text" id="usuario" name="usuario" autocomplete="username" inputmode="email" placeholder="seu@email.com" required autofocus></div>
         <label for="senha">Senha</label>
         <div class="lx-campo"><i class="bi bi-lock"></i><input type="password" id="senha" name="senha" autocomplete="current-password" placeholder="Digite sua senha" required>
             <button type="button" id="verSenha" class="lx-ver" aria-label="Mostrar senha" aria-pressed="false"><i class="bi bi-eye-fill"></i></button></div>
@@ -52,7 +52,7 @@ ob_start(); ?>
 <div class="lx-caixa" id="telaEsqueci" hidden>
     <span class="lx-icone"><i class="bi bi-key-fill"></i></span>
     <h2>Esqueceu a senha?</h2>
-    <p class="lx-sub">A troca de senha é feita pelo <strong>administrador do sistema</strong>: ele cria uma senha nova para você em Configurações › Usuários.</p>
+    <p class="lx-sub">A troca de senha é feita pelo <strong>administrador do sistema</strong>: ele define uma senha nova para você em Usuários.</p>
     <ul class="lx-contatos">
         <li><span><i class="bi bi-envelope"></i></span><div><small>E-mail da escola</small><a href="mailto:eeepboaviagem@escola.ce.gov.br">eeepboaviagem@escola.ce.gov.br</a></div></li>
         <li><span><i class="bi bi-telephone"></i></span><div><small>Telefone</small><a href="tel:8531067662">(85) 3106-7662</a></div></li>

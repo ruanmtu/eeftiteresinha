@@ -23,32 +23,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             q('UPDATE usuarios SET senha_hash = ? WHERE id = ?', [password_hash($nova, PASSWORD_DEFAULT), $u['id']]);
             flash('Senha alterada.');
         }
-    } elseif ($acao === 'novo_usuario') {
-        $usuario = trim((string)($_POST['usuario'] ?? ''));
-        $senha = (string)($_POST['senha'] ?? '');
-        if ($usuario === '' || !senha_valida($senha)) {
-            flash('Informe o usuário e uma senha de pelo menos 8 caracteres.', 'erro');
-        } elseif (q('SELECT 1 FROM usuarios WHERE usuario = ?', [$usuario])->fetchColumn()) {
-            flash('Já existe um usuário com esse nome.', 'erro');
-        } else {
-            q('INSERT INTO usuarios (usuario, senha_hash, criado_em) VALUES (?, ?, ?)',
-              [mb_substr($usuario, 0, 60), password_hash($senha, PASSWORD_DEFAULT), agora()]);
-            flash('Usuário ' . $usuario . ' criado.');
-        }
-    } elseif ($acao === 'excluir_usuario') {
-        $uid = (int)($_POST['id'] ?? 0);
-        if ($uid === (int)$_SESSION['usuario_id']) {
-            flash('Você não pode excluir o próprio usuário.', 'erro');
-        } else {
-            q('DELETE FROM usuarios WHERE id = ?', [$uid]);
-            flash('Usuário excluído.');
-        }
     }
     redirecionar('configuracoes.php');
 }
 
-$usuarios = q('SELECT id, usuario, criado_em FROM usuarios ORDER BY usuario')->fetchAll();
-topo('Configurações', 'Escola, médias, senha e usuários do sistema.'); ?>
+topo('Configurações', 'Escola, médias e a sua senha.', '<a class="btn btn-light" href="usuarios.php"><i class="bi bi-person-badge"></i>Usuários</a>'); ?>
 <form method="post" class="sl-card">
     <?= csrf_campo() ?><input type="hidden" name="acao" value="gerais">
     <div class="sl-card-cab"><h2><i class="bi bi-sliders"></i>Geral</h2></div>
@@ -77,28 +56,12 @@ topo('Configurações', 'Escola, médias, senha e usuários do sistema.'); ?>
 </form>
 </div>
 <div class="col-lg-7">
-<div class="sl-card sl-lista" id="usuarios">
-    <div class="sl-card-cab"><h2><i class="bi bi-person-badge"></i>Usuários</h2><small><?= count($usuarios) ?> com acesso</small></div>
-    <table class="sl-tab">
-        <thead><tr><th>Usuário</th><th>Desde</th><th class="num"></th></tr></thead>
-        <tbody>
-        <?php foreach ($usuarios as $u): ?>
-            <tr><td><span class="d-inline-flex align-items-center gap-2"><span class="sl-av"><?= e(iniciais($u['usuario'])) ?></span><b class="text-body"><?= e($u['usuario']) ?></b></span></td>
-                <td><?= e(date('d/m/Y', strtotime($u['criado_em']))) ?></td>
-                <td class="num"><?php if ((int)$u['id'] !== (int)$_SESSION['usuario_id']): ?>
-                    <form method="post" class="d-inline"><?= csrf_campo() ?><input type="hidden" name="acao" value="excluir_usuario"><input type="hidden" name="id" value="<?= (int)$u['id'] ?>">
-                    <button class="sl-acao perigo" title="Excluir" data-confirmar="O usuário <?= e($u['usuario']) ?> perde o acesso ao sistema." data-titulo="Excluir usuário?"><i class="bi bi-trash3"></i></button></form>
-                <?php else: ?><span class="sl-selo ok">você</span><?php endif; ?></td></tr>
-        <?php endforeach; ?>
-        </tbody>
-    </table>
-    <form method="post" class="sl-card-corpo" style="border-top:1px solid var(--borda)"><?= csrf_campo() ?><input type="hidden" name="acao" value="novo_usuario">
-        <div class="row g-3">
-            <div class="col-md-5"><label class="form-label">Novo usuário</label><input class="form-control" type="text" name="usuario" maxlength="60" required></div>
-            <div class="col-md-4"><label class="form-label">Senha (mín. 8)</label><input class="form-control" type="password" name="senha" minlength="8" autocomplete="new-password" required></div>
-            <div class="col-md-3 d-flex align-items-end"><button class="btn btn-primary w-100" type="submit"><i class="bi bi-person-plus"></i>Adicionar</button></div>
-        </div>
-    </form>
+<div class="sl-card">
+    <div class="sl-card-cab"><h2><i class="bi bi-person-badge"></i>Usuários</h2></div>
+    <div class="sl-card-corpo">
+        <p class="text-secondary">Crie, edite (e-mail e senha) ou exclua quem pode entrar no sistema.</p>
+        <a class="btn btn-primary" href="usuarios.php"><i class="bi bi-person-badge"></i>Gerenciar usuários</a>
+    </div>
 </div>
 </div>
 </div>
