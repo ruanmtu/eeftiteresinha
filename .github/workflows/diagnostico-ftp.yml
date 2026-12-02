@@ -1,0 +1,26 @@
+# Diagnóstico (só leitura): mostra onde o login do FTP cai, onde o deploy está gravando
+# e em qual pasta estão os arquivos do sistema. Rodar em Actions › Diagnóstico do FTP › Run workflow.
+name: Diagnóstico do FTP
+on:
+  workflow_dispatch:
+jobs:
+  ver:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Listar pastas
+        env:
+          S: ${{ secrets.FTP_SERVER }}
+          U: ${{ secrets.FTP_USERNAME }}
+          P: ${{ secrets.FTP_PASSWORD }}
+          D: ${{ secrets.FTP_SERVER_DIR }}
+        run: |
+          sudo apt-get -qq install -y lftp > /dev/null
+          L() { lftp -u "$U","$P" -e "set ftp:ssl-allow no; set net:max-retries 2; $1; bye" "$S" 2>&1; }
+          echo "### FTP_SERVER_DIR (letras separadas para não ser mascarado):"; echo "$D" | sed 's/./& /g'
+          echo "### usuário FTP é o principal ou o do subdomínio?"; echo "$U" | sed 's/./& /g'
+          echo "### onde o login cai"; L "pwd"
+          echo "### raiz do login"; L "cls -la" | head -40
+          echo "### public_html"; L "cls -la public_html/" | head -60
+          echo "### public_html/public_html"; L "cls -la public_html/public_html/" | head -30
+          echo "### procurando o sistema (index.php + importar.php) até 4 níveis"
+          L "find -d 4 ." | grep -E "(importar\.php|configurar\.php|default\.php|\.ftp-deploy-sync-state\.json)$" | head -40
