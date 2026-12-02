@@ -4,13 +4,26 @@ function prompt_ia(): string
 {
     $lista = implode(', ', DISCIPLINAS);
     return <<<TXT
-Vou enviar os boletins dos alunos de uma turma do 9º ano. Para CADA aluno, calcule a média aritmética
-das notas de cada disciplina até o último bimestre lançado (some as notas dos bimestres e divida pela
-quantidade de bimestres com nota). Arredonde para 1 casa decimal.
+Vou enviar os boletins dos alunos de uma turma do 9º ano do Ensino Fundamental.
 
-Disciplinas: {$lista}.
+TAREFA
+Para CADA aluno, extraia as notas de cada disciplina em todos os bimestres já lançados e calcule a
+MÉDIA ARITMÉTICA da disciplina (soma das notas dos bimestres ÷ quantidade de bimestres com nota).
+Arredonde para 1 casa decimal.
 
-Responda SOMENTE com um JSON válido, sem nenhum texto antes ou depois, exatamente neste formato:
+DISCIPLINAS (use exatamente estes nomes):
+{$lista}
+
+REGRAS
+- Copie o nome do aluno exatamente como está no boletim, completo.
+- "matricula" é o número de matrícula SIGE do boletim. Se não houver, deixe "".
+- Bimestre sem nota (em branco, "-", "SN") NÃO entra na conta e NÃO conta como zero.
+- Se uma disciplina não tiver nenhuma nota, deixe-a FORA de "medias". Nunca invente notas.
+- Use ponto como separador decimal (8.5, não 8,5).
+- Se alguma nota estiver ilegível, NÃO chute: avise depois do JSON quais alunos/disciplinas ficaram de fora.
+
+FORMATO DA RESPOSTA
+Responda com o JSON abaixo, válido, sem comentários dentro dele:
 
 {
   "turma": "9º Ano A",
@@ -18,7 +31,7 @@ Responda SOMENTE com um JSON válido, sem nenhum texto antes ou depois, exatamen
   "alunos": [
     {
       "nome": "NOME COMPLETO DO ALUNO",
-      "matricula": "número da matrícula SIGE, se houver no boletim",
+      "matricula": "123456",
       "medias": {
         "Língua Portuguesa": 8.5,
         "Arte": 9.0,
@@ -34,6 +47,6 @@ Responda SOMENTE com um JSON válido, sem nenhum texto antes ou depois, exatamen
   ]
 }
 
-Use ponto como separador decimal. Não invente notas: se faltar alguma disciplina no boletim, deixe-a fora de "medias".
+Inclua TODOS os alunos dos boletins enviados, um objeto por aluno, na mesma ordem.
 TXT;
 }

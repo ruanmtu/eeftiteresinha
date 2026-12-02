@@ -56,35 +56,40 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $medias = medias_do_aluno($id);
-topo($aluno['nome']); ?>
-<div class="acoes" style="justify-content:space-between;margin-top:0;margin-bottom:16px">
-  <h1 style="margin:0">Editar aluno</h1>
-  <a href="turma.php?id=<?= $turmaId ?>">← Voltar para a turma</a>
+$turma = q('SELECT turma FROM turmas WHERE id = ?', [$turmaId])->fetchColumn();
+topo('Editar aluno', (string)$turma,
+     '<a class="btn btn-light" href="turma.php?id=' . $turmaId . '"><i class="bi bi-arrow-left"></i>Voltar para a turma</a>'
+   . '<a class="btn btn-primary" href="baixar.php?aluno=' . $id . '"><i class="bi bi-printer"></i>Baixar declaração</a>'); ?>
+<form method="post">
+<?= csrf_campo() ?>
+<div class="sl-card">
+    <div class="sl-card-cab"><h2><i class="bi bi-person"></i>Dados do aluno</h2></div>
+    <div class="sl-card-corpo">
+        <div class="row g-3">
+            <div class="col-md-8"><label class="form-label">Nome completo</label><input class="form-control" type="text" name="nome" value="<?= e($aluno['nome']) ?>" required></div>
+            <div class="col-md-4"><label class="form-label">Matrícula SIGE</label><input class="form-control" type="text" name="matricula" value="<?= e($aluno['matricula']) ?>"></div>
+        </div>
+    </div>
 </div>
-<form method="post" class="cartao">
-  <?= csrf_campo() ?>
-  <div class="grade">
-    <div style="grid-column: span 2"><label>Nome completo</label><input type="text" name="nome" value="<?= e($aluno['nome']) ?>" required></div>
-    <div><label>Matrícula SIGE</label><input type="text" name="matricula" value="<?= e($aluno['matricula']) ?>"></div>
-  </div>
-  <h2 style="margin-top:20px">Médias</h2>
-  <div class="grade">
-    <?php foreach (DISCIPLINAS as $k => $rotulo): ?>
-      <div>
-        <label for="m_<?= e($k) ?>"><?= e($rotulo) ?></label>
-        <input type="text" inputmode="decimal" id="m_<?= e($k) ?>" name="media[<?= e($k) ?>]"
-               value="<?= isset($medias[$k]) ? e(formatar_nota($medias[$k])) : '' ?>" placeholder="ex.: 8,5">
-      </div>
-    <?php endforeach; ?>
-  </div>
-  <div class="acoes">
-    <button class="botao" type="submit">Salvar</button>
-    <a class="botao secundario" href="baixar.php?aluno=<?= $id ?>">Baixar declaração</a>
-  </div>
-</form>
-<form method="post" class="cartao" onsubmit="return confirm('Remover este aluno da turma?')">
-  <?= csrf_campo() ?>
-  <input type="hidden" name="acao" value="excluir">
-  <button class="botao perigo peq" type="submit">Remover aluno</button>
+<div class="sl-card">
+    <div class="sl-card-cab"><h2><i class="bi bi-journal-check"></i>Médias por disciplina</h2><small>Média aritmética até o último bimestre. Use vírgula ou ponto.</small></div>
+    <div class="sl-card-corpo">
+        <table class="sl-notas">
+            <thead><tr><th>Disciplina</th><th>Média</th></tr></thead>
+            <tbody>
+            <?php foreach (DISCIPLINAS as $k => $rotulo): ?>
+                <tr>
+                    <td><b style="padding-left:6px"><?= e($rotulo) ?></b></td>
+                    <td><input class="form-control nota<?= isset($medias[$k]) ? '' : ' sl-digitar' ?>" type="text" inputmode="decimal" name="media[<?= e($k) ?>]" value="<?= isset($medias[$k]) ? e(formatar_nota($medias[$k])) : '' ?>" placeholder="falta" aria-label="Média de <?= e($rotulo) ?>"></td>
+                </tr>
+            <?php endforeach; ?>
+            </tbody>
+        </table>
+    </div>
+</div>
+<div class="sl-salvar">
+    <button class="btn btn-perigo" type="submit" name="acao" value="excluir" formnovalidate data-confirmar="<?= e($aluno['nome']) ?> será removido(a) da turma." data-titulo="Remover aluno?" data-botao="Remover"><i class="bi bi-trash3"></i>Remover aluno</button>
+    <button class="btn btn-primary" type="submit"><i class="bi bi-check2"></i>Salvar</button>
+</div>
 </form>
 <?php rodape();

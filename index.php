@@ -11,37 +11,46 @@ $turmas = q(
       ORDER BY t.id DESC'
 )->fetchAll();
 
-topo('Turmas'); ?>
-<div class="acoes" style="justify-content:space-between;margin-top:0;margin-bottom:16px">
-  <h1 style="margin:0">Turmas importadas</h1>
-  <a class="botao" href="importar.php">+ Importar JSON</a>
+$totAlunos = (int)q('SELECT COUNT(*) FROM alunos')->fetchColumn();
+$semMatricula = (int)q("SELECT COUNT(*) FROM alunos WHERE matricula = ''")->fetchColumn();
+$ultima = $turmas[0]['criado_em'] ?? null;
+
+topo('Turmas', 'Turmas importadas e declarações prontas para baixar.',
+     '<a class="btn btn-primary" href="importar.php"><i class="bi bi-stars"></i>Importar turma</a>'); ?>
+
+<div class="sl-kpis">
+    <a class="sl-kpi" href="index.php"><span class="sl-kpi-ic"><i class="bi bi-collection"></i></span><div><small>Turmas</small><b><?= count($turmas) ?></b><em>importadas no sistema</em></div></a>
+    <div class="sl-kpi azul"><span class="sl-kpi-ic"><i class="bi bi-people"></i></span><div><small>Alunos</small><b><?= $totAlunos ?></b><em>com declaração disponível</em></div></div>
+    <div class="sl-kpi <?= $semMatricula ? 'vermelho' : 'cinza' ?>"><span class="sl-kpi-ic"><i class="bi bi-person-exclamation"></i></span><div><small>Sem matrícula SIGE</small><b><?= $semMatricula ?></b><em>confira antes de imprimir</em></div></div>
+    <a class="sl-kpi laranja" href="importar.php"><span class="sl-kpi-ic"><i class="bi bi-clock-history"></i></span><div><small>Última importação</small><b><?= $ultima ? e(date('d/m', strtotime($ultima))) : '—' ?></b><em><?= $ultima ? e(date('Y · H:i', strtotime($ultima))) : 'nenhuma ainda' ?></em></div></a>
 </div>
 
-<?php if (!$turmas): ?>
-  <div class="cartao vazio">
-    Nenhuma turma ainda.<br><br>
-    <a class="botao" href="importar.php">Importar o primeiro JSON</a>
-  </div>
-<?php else: ?>
-<div class="rolagem">
-<table>
-  <thead><tr><th>Turma</th><th>Escola</th><th>Ano letivo</th><th class="num">Alunos</th><th>Importada em</th><th></th></tr></thead>
-  <tbody>
-  <?php foreach ($turmas as $t): ?>
-    <tr>
-      <td><a href="turma.php?id=<?= (int)$t['id'] ?>"><strong><?= e($t['turma']) ?></strong></a></td>
-      <td><?= e($t['escola']) ?></td>
-      <td><?= e($t['ano_letivo']) ?></td>
-      <td class="num"><?= (int)$t['qtd'] ?></td>
-      <td class="suave"><?= e(date('d/m/Y H:i', strtotime($t['criado_em']))) ?></td>
-      <td class="num">
-        <a class="botao peq secundario" href="turma.php?id=<?= (int)$t['id'] ?>">Abrir</a>
-        <a class="botao peq" href="baixar.php?turma=<?= (int)$t['id'] ?>">Baixar declarações</a>
-      </td>
-    </tr>
-  <?php endforeach; ?>
-  </tbody>
-</table>
+<div class="sl-card sl-lista">
+    <div class="sl-card-cab"><h2><i class="bi bi-collection"></i>Turmas importadas</h2><small><?= count($turmas) ?> turma(s)</small></div>
+    <?php if (!$turmas): ?>
+        <div class="sl-vazio"><i class="bi bi-inbox"></i><b>Nenhuma turma ainda</b>Importe o JSON gerado pela IA a partir dos boletins.<br><br>
+            <a class="btn btn-primary" href="importar.php"><i class="bi bi-stars"></i>Importar a primeira turma</a></div>
+    <?php else: ?>
+    <div class="sl-tab-rolar">
+    <table class="sl-tab cartoes">
+        <thead><tr><th>Turma</th><th>Escola</th><th>Ano letivo</th><th class="num">Alunos</th><th>Importada em</th><th class="num">Ações</th></tr></thead>
+        <tbody>
+        <?php foreach ($turmas as $t): ?>
+            <tr>
+                <td><a class="sl-nome" href="turma.php?id=<?= (int)$t['id'] ?>"><?= e($t['turma']) ?></a></td>
+                <td data-c="Escola"><?= e($t['escola']) ?></td>
+                <td data-c="Ano"><span class="sl-selo"><?= e($t['ano_letivo']) ?></span></td>
+                <td class="num" data-c="Alunos"><span class="sl-num"><?= (int)$t['qtd'] ?></span></td>
+                <td data-c="Importada"><?= e(date('d/m/Y H:i', strtotime($t['criado_em']))) ?></td>
+                <td class="num">
+                    <a class="sl-acao" href="turma.php?id=<?= (int)$t['id'] ?>" title="Abrir turma"><i class="bi bi-eye"></i></a>
+                    <a class="sl-imprimir" href="baixar.php?turma=<?= (int)$t['id'] ?>" title="Baixar declarações (Word)"><i class="bi bi-file-earmark-arrow-down"></i></a>
+                </td>
+            </tr>
+        <?php endforeach; ?>
+        </tbody>
+    </table>
+    </div>
+    <?php endif; ?>
 </div>
-<?php endif;
-rodape();
+<?php rodape();

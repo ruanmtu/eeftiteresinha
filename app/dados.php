@@ -163,3 +163,19 @@ function campos_declaracao(array $aluno, array $turma, DateTimeInterface $data):
     $campos['data_extenso'] = data_extenso($data);
     return $campos;
 }
+
+function iniciais(string $nome): string
+{
+    $p = array_values(array_filter(preg_split('/\s+/', trim($nome)) ?: [], fn($x) => mb_strlen($x) > 2));
+    if (!$p) {
+        return mb_strtoupper(mb_substr($nome, 0, 1));
+    }
+    return mb_strtoupper(mb_substr($p[0], 0, 1) . (count($p) > 1 ? mb_substr(end($p), 0, 1) : ''));
+}
+
+function abrev_disciplina(string $nome): string
+{
+    return ['Língua Portuguesa' => 'Port.', 'Educação Física' => 'Ed. Fís.', 'Língua Inglesa' => 'Inglês',
+            'Matemática' => 'Mat.', 'Ciências' => 'Ciên.', 'História' => 'Hist.', 'Geografia' => 'Geo.',
+            'Ensino Religioso' => 'E. Rel.'][$nome] ?? $nome;
+}

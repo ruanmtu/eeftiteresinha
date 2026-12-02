@@ -1,0 +1,13 @@
+/* Ajustes do sistema de declarações sobre o tema da Seleção */
+.dc-falta { color: var(--vermelho); font-weight: 800; }
+.dc-baixa { color: var(--vermelho) !important; }
+.dc-medias th.num, .dc-medias td.num { text-align: center; }
+.dc-medias .sl-media { font-size: .95rem; }
+.dc-prompt { background: #fff; border: 1px solid var(--borda); border-radius: 14px; padding: 14px 16px; font-size: .8rem; white-space: pre-wrap; max-height: 340px; overflow: auto; margin-bottom: 14px; }
+.sl-notas { max-width: 520px; }
+.sl-salvar .btn-perigo { margin-right: auto; }
+@media (max-width: 575.98px) {
+  .sl-gerar2-acoes .btn { flex: 1 1 100%; }
+  .sl-gerar2-grade .g-data { grid-column: 1 / -1; }
+  .sl-kpi b { font-size: 1.6rem; }
+}

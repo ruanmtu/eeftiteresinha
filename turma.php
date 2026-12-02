@@ -38,82 +38,89 @@ $alunos = q('SELECT * FROM alunos WHERE turma_id = ? ORDER BY nome', [$id])->fet
 $modelos = q('SELECT id, nome FROM modelos ORDER BY padrao DESC, nome')->fetchAll();
 $minima = (float)str_replace(',', '.', config_get('media_minima', '6'));
 
-topo($turma['turma']); ?>
-<div class="acoes" style="justify-content:space-between;margin-top:0;margin-bottom:16px">
-  <h1 style="margin:0"><?= e($turma['turma']) ?> <span class="suave"><?= e($turma['ano_letivo']) ?> · <?= count($alunos) ?> aluno(s)</span></h1>
-  <a href="index.php">← Turmas</a>
-</div>
+$faltas = 0;
+foreach ($alunos as $a) {
+    $m = medias_do_aluno((int)$a['id']);
+    if ($a['matricula'] === '' || count(array_intersect_key($m, DISCIPLINAS)) < count(DISCIPLINAS)) $faltas++;
+}
+topo($turma['turma'], trim($turma['escola'] . ' · ' . $turma['ano_letivo'] . ' · ' . count($alunos) . ' aluno(s)', ' ·'),
+     '<a class="btn btn-light" href="index.php"><i class="bi bi-arrow-left"></i>Turmas</a>'); ?>
 
-<form method="get" action="baixar.php" class="cartao">
-  <h2>Gerar declarações</h2>
-  <input type="hidden" name="turma" value="<?= $id ?>">
-  <div class="grade">
-    <div>
-      <label for="data">Data da declaração</label>
-      <input type="date" id="data" name="data" value="<?= date('Y-m-d') ?>">
+<form method="get" action="baixar.php" class="sl-gerar2">
+    <input type="hidden" name="turma" value="<?= $id ?>">
+    <div class="sl-gerar2-topo">
+        <span class="sl-gerar2-ic"><i class="bi bi-file-earmark-word"></i></span>
+        <div><h2>Gerar declarações</h2><p>No modelo da escola, com a tabela de médias preenchida. Uma declaração por página.</p></div>
     </div>
-  </div>
-  <div class="acoes">
-    <button class="botao" type="submit">Baixar todas (1 arquivo Word, 1 por página)</button>
-    <button class="botao secundario" type="submit" name="zip" value="1">Baixar todas separadas (.zip)</button>
-  </div>
+    <div class="sl-gerar2-corpo">
+        <?php if ($faltas): ?><div class="sl-aviso atencao"><i class="bi bi-exclamation-triangle-fill"></i><span><b><?= $faltas ?> aluno(s)</b> com matrícula ou média faltando (traço vermelho na tabela). Complete em Editar antes de imprimir.</span></div><?php endif; ?>
+        <div class="sl-gerar2-grade">
+            <div class="g-data"><label class="form-label" for="data"><i class="bi bi-calendar3"></i>Data da declaração</label><input class="form-control" type="date" id="data" name="data" value="<?= date('Y-m-d') ?>"></div>
+        </div>
+        <div class="sl-gerar2-acoes">
+            <button class="btn btn-primary sl-gerar2-btn" type="submit"><i class="bi bi-file-earmark-arrow-down"></i>Baixar todas (Word)</button>
+            <button class="btn btn-light sl-gerar2-btn" style="box-shadow:none!important" type="submit" name="zip" value="1"><i class="bi bi-file-zip"></i>Separadas (.zip)</button>
+            <small><i class="bi bi-info-circle"></i>Abra no Word e imprima.</small>
+        </div>
+    </div>
 </form>
 
-<div class="rolagem" style="margin-bottom:20px">
-<table>
-  <thead>
-    <tr>
-      <th>Aluno</th><th>Matrícula SIGE</th>
-      <?php foreach (DISCIPLINAS as $nome): ?><th class="num" title="<?= e($nome) ?>"><?= e(mb_substr($nome, 0, 12)) ?></th><?php endforeach; ?>
-      <th></th>
-    </tr>
-  </thead>
-  <tbody>
-  <?php foreach ($alunos as $a): $m = medias_do_aluno((int)$a['id']); ?>
-    <tr>
-      <td><strong><?= e($a['nome']) ?></strong></td>
-      <td><?= $a['matricula'] !== '' ? e($a['matricula']) : '<span class="falta" title="Sem matrícula">—</span>' ?></td>
-      <?php foreach (DISCIPLINAS as $k => $_): ?>
-        <td class="num">
-          <?php if (!isset($m[$k])): ?><span class="falta" title="Sem média">—</span>
-          <?php else: ?><span class="<?= $m[$k] < $minima ? 'baixa' : '' ?>"><?= e(formatar_nota($m[$k])) ?></span><?php endif; ?>
-        </td>
-      <?php endforeach; ?>
-      <td class="num">
-        <a class="botao peq secundario" href="aluno.php?id=<?= (int)$a['id'] ?>">Editar</a>
-        <a class="botao peq" href="baixar.php?aluno=<?= (int)$a['id'] ?>">Declaração</a>
-      </td>
-    </tr>
-  <?php endforeach; ?>
-  </tbody>
-</table>
-</div>
-<p class="suave">Traço vermelho = dado faltando (clique em Editar para completar). Notas em vermelho estão abaixo de <?= e(formatar_nota($minima)) ?>.</p>
-
-<form method="post" class="cartao">
-  <?= csrf_campo() ?>
-  <input type="hidden" name="acao" value="editar">
-  <h2>Dados da turma</h2>
-  <div class="grade">
-    <div><label>Turma</label><input type="text" name="turma" value="<?= e($turma['turma']) ?>" required></div>
-    <div><label>Ano letivo</label><input type="text" name="ano_letivo" value="<?= e($turma['ano_letivo']) ?>"></div>
-    <div><label>Escola</label><input type="text" name="escola" value="<?= e($turma['escola']) ?>"></div>
-    <div><label>Modelo</label>
-      <select name="modelo_id">
-        <?php foreach ($modelos as $mo): ?>
-          <option value="<?= (int)$mo['id'] ?>"<?= (int)$mo['id'] === (int)$turma['modelo_id'] ? ' selected' : '' ?>><?= e($mo['nome']) ?></option>
+<div class="sl-card sl-lista">
+    <div class="sl-card-cab"><h2><i class="bi bi-people"></i>Alunos e médias</h2><small>Notas em vermelho estão abaixo de <?= e(formatar_nota($minima)) ?>.</small></div>
+    <div class="sl-tab-rolar">
+    <table class="sl-tab dc-medias">
+        <thead><tr><th>Aluno</th><th>Matrícula SIGE</th>
+            <?php foreach (DISCIPLINAS as $nome): ?><th class="num" title="<?= e($nome) ?>"><?= e(abrev_disciplina($nome)) ?></th><?php endforeach; ?>
+            <th class="num">Ações</th></tr></thead>
+        <tbody>
+        <?php foreach ($alunos as $a): $m = medias_do_aluno((int)$a['id']); ?>
+            <tr>
+                <td><a class="sl-cand" href="aluno.php?id=<?= (int)$a['id'] ?>" style="--cc:#13692a;min-width:220px"><span class="sl-cand-av"><?= e(iniciais($a['nome'])) ?></span><span class="sl-cand-txt"><b><?= e($a['nome']) ?></b></span></a></td>
+                <td><?= $a['matricula'] !== '' ? '<span class="sl-insc-tag">' . e($a['matricula']) . '</span>' : '<span class="dc-falta" title="Sem matrícula">—</span>' ?></td>
+                <?php foreach (DISCIPLINAS as $k => $nome): ?>
+                    <td class="num"><?php if (!isset($m[$k])): ?><span class="dc-falta" title="Sem média em <?= e($nome) ?>">—</span><?php else: ?><span class="sl-media<?= $m[$k] < $minima ? ' dc-baixa' : '' ?>"><?= e(formatar_nota($m[$k])) ?></span><?php endif; ?></td>
+                <?php endforeach; ?>
+                <td class="num" style="white-space:nowrap">
+                    <a class="sl-acao" href="aluno.php?id=<?= (int)$a['id'] ?>" title="Editar"><i class="bi bi-pencil"></i></a>
+                    <a class="sl-imprimir" href="baixar.php?aluno=<?= (int)$a['id'] ?>" title="Baixar declaração"><i class="bi bi-printer"></i></a>
+                </td>
+            </tr>
         <?php endforeach; ?>
-      </select>
+        </tbody>
+    </table>
     </div>
-  </div>
-  <div class="acoes"><button class="botao" type="submit">Salvar</button></div>
-</form>
+</div>
 
-<form method="post" class="cartao" onsubmit="return confirm('Excluir esta turma e todos os alunos dela? Não dá para desfazer.')">
-  <?= csrf_campo() ?>
-  <input type="hidden" name="acao" value="excluir">
-  <h2>Excluir turma</h2>
-  <p class="suave">Remove a turma, os alunos e as médias do banco de dados.</p>
-  <button class="botao perigo" type="submit">Excluir turma</button>
+<div class="row g-3">
+<div class="col-lg-8">
+<form method="post" class="sl-card">
+    <?= csrf_campo() ?><input type="hidden" name="acao" value="editar">
+    <div class="sl-card-cab"><h2><i class="bi bi-building"></i>Dados da turma</h2></div>
+    <div class="sl-card-corpo">
+        <div class="row g-3">
+            <div class="col-md-4"><label class="form-label">Turma</label><input class="form-control" type="text" name="turma" value="<?= e($turma['turma']) ?>" required></div>
+            <div class="col-md-3"><label class="form-label">Ano letivo</label><input class="form-control" type="text" name="ano_letivo" value="<?= e($turma['ano_letivo']) ?>"></div>
+            <div class="col-md-5"><label class="form-label">Escola</label><input class="form-control" type="text" name="escola" value="<?= e($turma['escola']) ?>"></div>
+            <div class="col-md-8"><label class="form-label">Modelo</label>
+                <select class="form-select" name="modelo_id">
+                <?php foreach ($modelos as $mo): ?>
+                    <option value="<?= (int)$mo['id'] ?>"<?= (int)$mo['id'] === (int)$turma['modelo_id'] ? ' selected' : '' ?>><?= e($mo['nome']) ?></option>
+                <?php endforeach; ?>
+                </select></div>
+            <div class="col-md-4 d-flex align-items-end"><button class="btn btn-primary w-100" type="submit"><i class="bi bi-check2"></i>Salvar</button></div>
+        </div>
+    </div>
 </form>
+</div>
+<div class="col-lg-4">
+<form method="post" class="sl-card">
+    <?= csrf_campo() ?><input type="hidden" name="acao" value="excluir">
+    <div class="sl-card-cab"><h2><i class="bi bi-trash3" style="background:var(--vermelho-claro);color:var(--vermelho)"></i>Excluir turma</h2></div>
+    <div class="sl-card-corpo">
+        <p class="text-secondary" style="font-size:.9rem">Remove a turma, os alunos e as médias do banco de dados.</p>
+        <button class="btn btn-perigo w-100" type="submit" data-confirmar="A turma <?= e($turma['turma']) ?> e todos os alunos dela serão apagados. Não dá para desfazer." data-titulo="Excluir turma?"><i class="bi bi-trash3"></i>Excluir turma</button>
+    </div>
+</form>
+</div>
+</div>
 <?php rodape();

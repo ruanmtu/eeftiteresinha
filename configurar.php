@@ -24,19 +24,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     redirecionar('configurar.php');
 }
 
-topo('Primeiro acesso', false); ?>
-<div class="cartao">
-  <h1>Primeiro acesso</h1>
-  <p class="suave">Crie o usuário administrador. Esta tela some assim que o primeiro usuário for criado.</p>
-  <form method="post">
-    <?= csrf_campo() ?>
-    <label for="usuario">Usuário</label>
-    <input type="text" id="usuario" name="usuario" maxlength="60" required autofocus>
-    <label for="senha">Senha (mínimo 8 caracteres)</label>
-    <input type="password" id="senha" name="senha" minlength="8" autocomplete="new-password" required>
-    <label for="confirmar">Confirmar senha</label>
-    <input type="password" id="confirmar" name="confirmar" minlength="8" autocomplete="new-password" required>
-    <div class="acoes"><button class="botao" type="submit">Criar administrador</button></div>
-  </form>
+ob_start(); ?>
+<div class="lx-caixa">
+    <img class="lx-logo" src="assets/img/logo-escola-2026.png" alt="EEEP Venceslau Vieira Batista" width="1367" height="438">
+    <h2>Primeiro acesso</h2>
+    <p class="lx-sub">Crie o usuário administrador. Esta tela some assim que o primeiro usuário for criado.</p>
+    <?= aviso_entrada() ?>
+    <form method="post" novalidate data-entrar>
+        <?= csrf_campo() ?>
+        <label for="usuario">Usuário</label>
+        <div class="lx-campo"><i class="bi bi-person"></i><input type="text" id="usuario" name="usuario" maxlength="60" placeholder="Ex.: secretaria" required autofocus></div>
+        <label for="senha">Senha (mínimo 8 caracteres)</label>
+        <div class="lx-campo"><i class="bi bi-lock"></i><input type="password" id="senha" name="senha" minlength="8" autocomplete="new-password" placeholder="Crie uma senha" required>
+            <button type="button" id="verSenha" class="lx-ver" aria-label="Mostrar senha" aria-pressed="false"><i class="bi bi-eye-fill"></i></button></div>
+        <label for="confirmar">Confirmar senha</label>
+        <div class="lx-campo"><i class="bi bi-shield-lock"></i><input type="password" id="confirmar" name="confirmar" minlength="8" autocomplete="new-password" placeholder="Repita a senha" required></div>
+        <p class="lx-caps" id="avisoCaps" hidden><i class="bi bi-capslock-fill"></i>Caps Lock ligado</p>
+        <button class="lx-entrar" type="submit" data-texto="Criar administrador" data-enviando="Criando…"><i class="bi bi-person-check"></i><span>Criar administrador</span></button>
+    </form>
 </div>
-<?php rodape();
+<?php tela_entrada('Primeiro acesso', ob_get_clean());

@@ -53,33 +53,41 @@ if (isset($_GET['baixar'])) {
 }
 
 $modelos = q('SELECT id, nome, padrao, criado_em FROM modelos ORDER BY padrao DESC, nome')->fetchAll();
-topo('Modelos'); ?>
-<h1>Modelos de declaração</h1>
-<div class="cartao">
-  <table>
-    <?php foreach ($modelos as $m): ?>
-      <tr>
-        <td><strong><?= e($m['nome']) ?></strong> <?= $m['padrao'] ? '<span class="etiqueta">padrão</span>' : '' ?></td>
-        <td class="num">
-          <a class="botao peq secundario" href="modelos.php?baixar=<?= (int)$m['id'] ?>">Baixar .docx</a>
-          <?php if (!$m['padrao']): ?>
-          <form method="post" class="inline"><?= csrf_campo() ?><input type="hidden" name="acao" value="padrao"><input type="hidden" name="id" value="<?= (int)$m['id'] ?>"><button class="botao peq secundario">Tornar padrão</button></form>
-          <form method="post" class="inline" onsubmit="return confirm('Excluir modelo?')"><?= csrf_campo() ?><input type="hidden" name="acao" value="excluir"><input type="hidden" name="id" value="<?= (int)$m['id'] ?>"><button class="botao peq perigo">Excluir</button></form>
-          <?php endif; ?>
-        </td>
-      </tr>
-    <?php endforeach; ?>
-  </table>
+topo('Modelos de declaração', 'O arquivo Word usado para gerar as declarações.'); ?>
+<div class="sl-card sl-lista">
+    <div class="sl-card-cab"><h2><i class="bi bi-file-earmark-word"></i>Modelos cadastrados</h2><small><?= count($modelos) ?> modelo(s)</small></div>
+    <div class="sl-tab-rolar">
+    <table class="sl-tab cartoes">
+        <thead><tr><th>Modelo</th><th>Enviado em</th><th class="num">Ações</th></tr></thead>
+        <tbody>
+        <?php foreach ($modelos as $m): ?>
+            <tr>
+                <td><b class="text-body"><?= e($m['nome']) ?></b> <?= $m['padrao'] ? '<span class="sl-selo ok"><i class="bi bi-star-fill"></i>padrão</span>' : '' ?></td>
+                <td data-c="Enviado"><?= e(date('d/m/Y H:i', strtotime($m['criado_em']))) ?></td>
+                <td class="num" style="white-space:nowrap">
+                    <a class="sl-acao" href="modelos.php?baixar=<?= (int)$m['id'] ?>" title="Baixar .docx"><i class="bi bi-download"></i></a>
+                    <?php if (!$m['padrao']): ?>
+                    <form method="post" class="d-inline"><?= csrf_campo() ?><input type="hidden" name="acao" value="padrao"><input type="hidden" name="id" value="<?= (int)$m['id'] ?>"><button class="sl-acao" title="Tornar padrão"><i class="bi bi-star"></i></button></form>
+                    <form method="post" class="d-inline"><?= csrf_campo() ?><input type="hidden" name="acao" value="excluir"><input type="hidden" name="id" value="<?= (int)$m['id'] ?>"><button class="sl-acao perigo" title="Excluir" data-confirmar="O modelo <?= e($m['nome']) ?> será apagado." data-titulo="Excluir modelo?"><i class="bi bi-trash3"></i></button></form>
+                    <?php endif; ?>
+                </td>
+            </tr>
+        <?php endforeach; ?>
+        </tbody>
+    </table>
+    </div>
 </div>
-<form method="post" enctype="multipart/form-data" class="cartao">
-  <?= csrf_campo() ?><input type="hidden" name="acao" value="enviar">
-  <h2>Enviar novo modelo (.docx)</h2>
-  <p class="suave">Baixe o modelo atual, edite no Word e mantenha os campos entre chaves duplas. Campos disponíveis:</p>
-  <p><?php foreach (array_merge(['nome', 'matricula', 'escola', 'turma', 'ano_letivo', 'data', 'data_extenso', 'media_geral'], array_keys(DISCIPLINAS)) as $c): ?><span class="etiqueta">{{<?= e($c) ?>}}</span><?php endforeach; ?></p>
-  <div class="grade">
-    <div><label>Nome do modelo</label><input type="text" name="nome" maxlength="150"></div>
-    <div><label>Arquivo</label><input type="file" name="arquivo" accept=".docx" required></div>
-  </div>
-  <div class="acoes"><button class="botao" type="submit">Enviar</button></div>
+<form method="post" enctype="multipart/form-data" class="sl-card">
+    <?= csrf_campo() ?><input type="hidden" name="acao" value="enviar">
+    <div class="sl-card-cab"><h2><i class="bi bi-cloud-arrow-up"></i>Enviar novo modelo (.docx)</h2></div>
+    <div class="sl-card-corpo">
+        <div class="sl-aviso"><i class="bi bi-lightbulb-fill"></i><span>Baixe o modelo atual, edite no Word e mantenha os campos entre chaves duplas. Eles são trocados pelos dados de cada aluno.</span></div>
+        <p class="mb-3"><?php foreach (array_merge(['nome', 'matricula', 'escola', 'turma', 'ano_letivo', 'data', 'data_extenso', 'media_geral'], array_keys(DISCIPLINAS)) as $c): ?><code class="me-1 d-inline-block mb-1">{{<?= e($c) ?>}}</code><?php endforeach; ?></p>
+        <div class="row g-3">
+            <div class="col-md-5"><label class="form-label">Nome do modelo</label><input class="form-control" type="text" name="nome" maxlength="150" placeholder="Ex.: Declaração 9º ano 2027"></div>
+            <div class="col-md-5"><label class="form-label">Arquivo</label><input class="form-control" type="file" name="arquivo" accept=".docx" required></div>
+            <div class="col-md-2 d-flex align-items-end"><button class="btn btn-primary w-100" type="submit"><i class="bi bi-upload"></i>Enviar</button></div>
+        </div>
+    </div>
 </form>
 <?php rodape();

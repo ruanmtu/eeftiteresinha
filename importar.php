@@ -66,46 +66,63 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-topo('Importar JSON'); ?>
-<h1>Importar notas da turma</h1>
+topo('Importar turma', 'Cole o JSON que a IA gerou a partir dos boletins.'); ?>
 
-<div class="cartao">
-  <details>
-    <summary>1. Prompt para a IA (copie e cole junto com os boletins)</summary>
-    <pre id="prompt"><?= e(prompt_ia()) ?></pre>
-    <button type="button" class="botao peq secundario" onclick="navigator.clipboard.writeText(document.getElementById('prompt').innerText);this.textContent='Copiado!'">Copiar prompt</button>
-  </details>
+<form method="post" enctype="multipart/form-data">
+<?= csrf_campo() ?>
+<div class="sl-ia">
+    <div class="sl-ia-topo">
+        <span class="sl-ia-ic"><i class="bi bi-stars"></i></span>
+        <div class="sl-ia-tit"><h2>Importar com a IA</h2><p>Os boletins viram médias por disciplina, e o sistema preenche a declaração de cada aluno.</p></div>
+        <ol class="sl-ia-passos">
+            <li><b>1</b><span><strong>Copie o prompt</strong> e cole na IA com os boletins</span></li>
+            <li><b>2</b><span><strong>Cole o JSON</strong> que ela devolver aqui embaixo</span></li>
+            <li><b>3</b><span><strong>Confira a turma</strong> e baixe as declarações</span></li>
+        </ol>
+    </div>
+    <div class="sl-ia-corpo">
+        <div class="sl-ia-acoes" style="margin:0 0 14px">
+            <button type="button" class="btn btn-light" id="copiarPrompt"><i class="bi bi-clipboard"></i><span>Copiar prompt para a IA</span></button>
+            <button type="button" class="btn btn-light" data-bs-toggle="collapse" data-bs-target="#verPrompt"><i class="bi bi-eye"></i>Ver prompt</button>
+        </div>
+        <div class="collapse" id="verPrompt"><pre class="dc-prompt" id="prompt"><?= e(prompt_ia()) ?></pre></div>
+        <div class="sl-ia-cola">
+            <i class="bi bi-braces"></i>
+            <textarea class="form-control sl-ia-texto" name="texto" rows="10" placeholder='{"turma": "9º Ano A", "alunos": [ ... ]}'><?= e($form['texto']) ?></textarea>
+        </div>
+        <div class="row g-3 mt-1">
+            <div class="col-md-6">
+                <label class="form-label" for="arquivo">…ou envie o arquivo .json</label>
+                <input class="form-control" type="file" id="arquivo" name="arquivo" accept=".json,application/json,text/plain">
+            </div>
+        </div>
+    </div>
 </div>
 
-<form method="post" enctype="multipart/form-data" class="cartao">
-  <?= csrf_campo() ?>
-  <h2>2. Cole o JSON que a IA devolveu</h2>
-  <textarea name="texto" placeholder='{"turma": "9º Ano A", "alunos": [ ... ]}'><?= e($form['texto']) ?></textarea>
-  <label for="arquivo">…ou envie o arquivo .json</label>
-  <input type="file" id="arquivo" name="arquivo" accept=".json,application/json,text/plain">
-
-  <div class="grade">
-    <div>
-      <label for="turma">Turma <span class="suave">(se vazio, usa o do JSON)</span></label>
-      <input type="text" id="turma" name="turma" value="<?= e($form['turma']) ?>" placeholder="9º Ano A">
+<div class="sl-card">
+    <div class="sl-card-cab"><h2><i class="bi bi-building"></i>Dados da turma</h2><small>Se ficar vazio, usa o que veio no JSON.</small></div>
+    <div class="sl-card-corpo">
+        <div class="row g-3">
+            <div class="col-md-3"><label class="form-label" for="turma">Turma</label><input class="form-control" type="text" id="turma" name="turma" value="<?= e($form['turma']) ?>" placeholder="9º Ano A"></div>
+            <div class="col-md-2"><label class="form-label" for="ano_letivo">Ano letivo</label><input class="form-control" type="text" id="ano_letivo" name="ano_letivo" value="<?= e($form['ano_letivo']) ?>"></div>
+            <div class="col-md-4"><label class="form-label" for="escola">Escola (vai na declaração)</label><input class="form-control" type="text" id="escola" name="escola" value="<?= e($form['escola']) ?>"></div>
+            <div class="col-md-3"><label class="form-label" for="modelo_id">Modelo de declaração</label>
+                <select class="form-select" id="modelo_id" name="modelo_id">
+                <?php foreach ($modelos as $m): ?>
+                    <option value="<?= (int)$m['id'] ?>"<?= (string)$m['id'] === $form['modelo_id'] ? ' selected' : '' ?>><?= e($m['nome']) ?></option>
+                <?php endforeach; ?>
+                </select></div>
+        </div>
+        <div class="sl-ia-acoes"><button class="btn btn-primary sl-ia-preencher" type="submit"><i class="bi bi-cloud-arrow-up"></i>Importar turma</button></div>
     </div>
-    <div>
-      <label for="ano_letivo">Ano letivo</label>
-      <input type="text" id="ano_letivo" name="ano_letivo" value="<?= e($form['ano_letivo']) ?>">
-    </div>
-    <div>
-      <label for="escola">Escola (vai na declaração)</label>
-      <input type="text" id="escola" name="escola" value="<?= e($form['escola']) ?>">
-    </div>
-    <div>
-      <label for="modelo_id">Modelo de declaração</label>
-      <select id="modelo_id" name="modelo_id">
-        <?php foreach ($modelos as $m): ?>
-          <option value="<?= (int)$m['id'] ?>"<?= (string)$m['id'] === $form['modelo_id'] ? ' selected' : '' ?>><?= e($m['nome']) ?></option>
-        <?php endforeach; ?>
-      </select>
-    </div>
-  </div>
-  <div class="acoes"><button class="botao" type="submit">Importar</button></div>
+</div>
 </form>
+<script>
+document.getElementById('copiarPrompt').addEventListener('click', function () {
+    navigator.clipboard.writeText(document.getElementById('prompt').textContent).then(() => {
+        this.querySelector('span').textContent = 'Prompt copiado!'; this.querySelector('i').className = 'bi bi-check2';
+        setTimeout(() => { this.querySelector('span').textContent = 'Copiar prompt para a IA'; this.querySelector('i').className = 'bi bi-clipboard'; }, 2500);
+    });
+});
+</script>
 <?php rodape();

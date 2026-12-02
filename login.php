@@ -30,17 +30,34 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     redirecionar('login.php');
 }
 
-topo('Entrar', false); ?>
-<div class="cartao">
-  <h1>Declarações</h1>
-  <p class="suave">EEFTI Teresinha Cavalcante Dantas</p>
-  <form method="post">
-    <?= csrf_campo() ?>
-    <label for="usuario">Usuário</label>
-    <input type="text" id="usuario" name="usuario" autocomplete="username" required autofocus>
-    <label for="senha">Senha</label>
-    <input type="password" id="senha" name="senha" autocomplete="current-password" required>
-    <div class="acoes"><button class="botao" type="submit">Entrar</button></div>
-  </form>
+ob_start(); ?>
+<div class="lx-caixa" id="telaEntrar">
+    <img class="lx-logo" src="assets/img/logo-escola-2026.png" alt="EEEP Venceslau Vieira Batista" width="1367" height="438">
+    <h2>Entrar na conta</h2>
+    <p class="lx-sub">Declarações escolares: use o usuário e a senha cadastrados pela secretaria.</p>
+    <?= aviso_entrada() ?>
+    <form method="post" novalidate data-entrar>
+        <?= csrf_campo() ?>
+        <label for="usuario">Usuário</label>
+        <div class="lx-campo"><i class="bi bi-person"></i><input type="text" id="usuario" name="usuario" autocomplete="username" placeholder="Seu usuário" required autofocus></div>
+        <label for="senha">Senha</label>
+        <div class="lx-campo"><i class="bi bi-lock"></i><input type="password" id="senha" name="senha" autocomplete="current-password" placeholder="Digite sua senha" required>
+            <button type="button" id="verSenha" class="lx-ver" aria-label="Mostrar senha" aria-pressed="false"><i class="bi bi-eye-fill"></i></button></div>
+        <p class="lx-caps" id="avisoCaps" hidden><i class="bi bi-capslock-fill"></i>Caps Lock ligado</p>
+        <div class="lx-linha"><a href="#esqueci" id="linkEsqueci">Esqueceu sua senha?</a></div>
+        <button class="lx-entrar" type="submit"><i class="bi bi-box-arrow-in-right"></i><span>Entrar</span></button>
+    </form>
+    <a class="lx-voltar" href="https://eeepvenceslau.com.br"><i class="bi bi-arrow-left"></i>Voltar para o site da escola</a>
 </div>
-<?php rodape();
+<div class="lx-caixa" id="telaEsqueci" hidden>
+    <span class="lx-icone"><i class="bi bi-key-fill"></i></span>
+    <h2>Esqueceu a senha?</h2>
+    <p class="lx-sub">A troca de senha é feita pelo <strong>administrador do sistema</strong>: ele cria uma senha nova para você em Configurações › Usuários.</p>
+    <ul class="lx-contatos">
+        <li><span><i class="bi bi-envelope"></i></span><div><small>E-mail da escola</small><a href="mailto:eeepboaviagem@escola.ce.gov.br">eeepboaviagem@escola.ce.gov.br</a></div></li>
+        <li><span><i class="bi bi-telephone"></i></span><div><small>Telefone</small><a href="tel:8531067662">(85) 3106-7662</a></div></li>
+        <li><span><i class="bi bi-clock"></i></span><div><small>Atendimento</small>08h às 11h | 13h às 16h</div></li>
+    </ul>
+    <button type="button" class="lx-secundario" id="voltarLogin"><i class="bi bi-arrow-left"></i>Voltar para o login</button>
+</div>
+<?php tela_entrada('Entrar', ob_get_clean());

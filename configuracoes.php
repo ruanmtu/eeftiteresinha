@@ -48,49 +48,58 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $usuarios = q('SELECT id, usuario, criado_em FROM usuarios ORDER BY usuario')->fetchAll();
-topo('Configurações'); ?>
-<h1>Configurações</h1>
-<form method="post" class="cartao">
-  <?= csrf_campo() ?><input type="hidden" name="acao" value="gerais">
-  <h2>Geral</h2>
-  <div class="grade">
-    <div><label>Escola padrão</label><input type="text" name="escola_padrao" value="<?= e(config_get('escola_padrao', 'EEFTI Teresinha Cavalcante Dantas')) ?>"></div>
-    <div><label>Casas decimais nas médias</label>
-      <select name="casas_decimais"><?php foreach ([0, 1, 2] as $c): ?><option<?= casas_decimais() === $c ? ' selected' : '' ?>><?= $c ?></option><?php endforeach; ?></select></div>
-    <div><label>Média mínima (destaque em vermelho)</label><input type="text" name="media_minima" value="<?= e(config_get('media_minima', '6')) ?>"></div>
-  </div>
-  <div class="acoes"><button class="botao" type="submit">Salvar</button></div>
-</form>
-
-<form method="post" class="cartao">
-  <?= csrf_campo() ?><input type="hidden" name="acao" value="senha">
-  <h2>Trocar minha senha</h2>
-  <div class="grade">
-    <div><label>Senha atual</label><input type="password" name="atual" autocomplete="current-password" required></div>
-    <div><label>Nova senha</label><input type="password" name="nova" minlength="8" autocomplete="new-password" required></div>
-    <div><label>Confirmar</label><input type="password" name="confirmar" minlength="8" autocomplete="new-password" required></div>
-  </div>
-  <div class="acoes"><button class="botao" type="submit">Alterar senha</button></div>
-</form>
-
-<div class="cartao">
-  <h2>Usuários</h2>
-  <table>
-    <?php foreach ($usuarios as $u): ?>
-      <tr><td><?= e($u['usuario']) ?></td><td class="suave">desde <?= e(date('d/m/Y', strtotime($u['criado_em']))) ?></td>
-        <td class="num"><?php if ((int)$u['id'] !== (int)$_SESSION['usuario_id']): ?>
-          <form method="post" class="inline" onsubmit="return confirm('Excluir este usuário?')"><?= csrf_campo() ?>
-            <input type="hidden" name="acao" value="excluir_usuario"><input type="hidden" name="id" value="<?= (int)$u['id'] ?>">
-            <button class="botao peq perigo" type="submit">Excluir</button></form>
-        <?php else: ?><span class="suave">você</span><?php endif; ?></td></tr>
-    <?php endforeach; ?>
-  </table>
-  <form method="post"><?= csrf_campo() ?><input type="hidden" name="acao" value="novo_usuario">
-    <div class="grade">
-      <div><label>Novo usuário</label><input type="text" name="usuario" maxlength="60" required></div>
-      <div><label>Senha (mín. 8)</label><input type="password" name="senha" minlength="8" autocomplete="new-password" required></div>
+topo('Configurações', 'Escola, médias, senha e usuários do sistema.'); ?>
+<form method="post" class="sl-card">
+    <?= csrf_campo() ?><input type="hidden" name="acao" value="gerais">
+    <div class="sl-card-cab"><h2><i class="bi bi-sliders"></i>Geral</h2></div>
+    <div class="sl-card-corpo">
+        <div class="row g-3">
+            <div class="col-md-6"><label class="form-label">Escola padrão (vai na declaração)</label><input class="form-control" type="text" name="escola_padrao" value="<?= e(config_get('escola_padrao', 'EEFTI Teresinha Cavalcante Dantas')) ?>"></div>
+            <div class="col-md-3"><label class="form-label">Casas decimais nas médias</label>
+                <select class="form-select" name="casas_decimais"><?php foreach ([0, 1, 2] as $c): ?><option<?= casas_decimais() === $c ? ' selected' : '' ?>><?= $c ?></option><?php endforeach; ?></select></div>
+            <div class="col-md-3"><label class="form-label">Média mínima (destaque em vermelho)</label><input class="form-control" type="text" name="media_minima" value="<?= e(config_get('media_minima', '6')) ?>"></div>
+        </div>
+        <div class="mt-3"><button class="btn btn-primary" type="submit"><i class="bi bi-check2"></i>Salvar</button></div>
     </div>
-    <div class="acoes"><button class="botao" type="submit">Adicionar usuário</button></div>
-  </form>
+</form>
+
+<div class="row g-3">
+<div class="col-lg-5">
+<form method="post" class="sl-card" id="senha">
+    <?= csrf_campo() ?><input type="hidden" name="acao" value="senha">
+    <div class="sl-card-cab"><h2><i class="bi bi-key"></i>Trocar minha senha</h2></div>
+    <div class="sl-card-corpo">
+        <div class="mb-3"><label class="form-label">Senha atual</label><input class="form-control" type="password" name="atual" autocomplete="current-password" required></div>
+        <div class="mb-3"><label class="form-label">Nova senha (mínimo 8)</label><input class="form-control" type="password" name="nova" minlength="8" autocomplete="new-password" required></div>
+        <div class="mb-3"><label class="form-label">Confirmar nova senha</label><input class="form-control" type="password" name="confirmar" minlength="8" autocomplete="new-password" required></div>
+        <button class="btn btn-primary" type="submit"><i class="bi bi-shield-check"></i>Alterar senha</button>
+    </div>
+</form>
+</div>
+<div class="col-lg-7">
+<div class="sl-card sl-lista" id="usuarios">
+    <div class="sl-card-cab"><h2><i class="bi bi-person-badge"></i>Usuários</h2><small><?= count($usuarios) ?> com acesso</small></div>
+    <table class="sl-tab">
+        <thead><tr><th>Usuário</th><th>Desde</th><th class="num"></th></tr></thead>
+        <tbody>
+        <?php foreach ($usuarios as $u): ?>
+            <tr><td><span class="d-inline-flex align-items-center gap-2"><span class="sl-av"><?= e(iniciais($u['usuario'])) ?></span><b class="text-body"><?= e($u['usuario']) ?></b></span></td>
+                <td><?= e(date('d/m/Y', strtotime($u['criado_em']))) ?></td>
+                <td class="num"><?php if ((int)$u['id'] !== (int)$_SESSION['usuario_id']): ?>
+                    <form method="post" class="d-inline"><?= csrf_campo() ?><input type="hidden" name="acao" value="excluir_usuario"><input type="hidden" name="id" value="<?= (int)$u['id'] ?>">
+                    <button class="sl-acao perigo" title="Excluir" data-confirmar="O usuário <?= e($u['usuario']) ?> perde o acesso ao sistema." data-titulo="Excluir usuário?"><i class="bi bi-trash3"></i></button></form>
+                <?php else: ?><span class="sl-selo ok">você</span><?php endif; ?></td></tr>
+        <?php endforeach; ?>
+        </tbody>
+    </table>
+    <form method="post" class="sl-card-corpo" style="border-top:1px solid var(--borda)"><?= csrf_campo() ?><input type="hidden" name="acao" value="novo_usuario">
+        <div class="row g-3">
+            <div class="col-md-5"><label class="form-label">Novo usuário</label><input class="form-control" type="text" name="usuario" maxlength="60" required></div>
+            <div class="col-md-4"><label class="form-label">Senha (mín. 8)</label><input class="form-control" type="password" name="senha" minlength="8" autocomplete="new-password" required></div>
+            <div class="col-md-3 d-flex align-items-end"><button class="btn btn-primary w-100" type="submit"><i class="bi bi-person-plus"></i>Adicionar</button></div>
+        </div>
+    </form>
+</div>
+</div>
 </div>
 <?php rodape();
