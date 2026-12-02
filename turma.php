@@ -64,6 +64,33 @@ topo($turma['turma'], trim($turma['escola'] . ' · ' . $turma['ano_letivo'] . ' 
     </div>
 </form>
 
+<div class="row g-3 mb-4 dc-par">
+<div class="col-lg-6">
+<form method="post" class="sl-card h-100 mb-0">
+    <?= csrf_campo() ?><input type="hidden" name="acao" value="editar">
+    <div class="sl-card-cab"><h2><i class="bi bi-building"></i>Dados da turma</h2></div>
+    <div class="sl-card-corpo">
+        <div class="row g-3">
+            <div class="col-md-6"><label class="form-label">Turma</label><input class="form-control" type="text" name="turma" value="<?= e($turma['turma']) ?>" required></div>
+            <div class="col-md-6"><label class="form-label">Ano letivo</label><input class="form-control" type="text" name="ano_letivo" value="<?= e($turma['ano_letivo']) ?>"></div>
+            <div class="col-12"><label class="form-label">Escola</label><input class="form-control" type="text" name="escola" value="<?= e($turma['escola']) ?>"></div>
+        </div>
+        <div class="dc-card-pe"><button class="btn btn-primary" type="submit"><i class="bi bi-check2"></i>Salvar</button></div>
+    </div>
+</form>
+</div>
+<div class="col-lg-6">
+<form method="post" class="sl-card h-100 mb-0">
+    <?= csrf_campo() ?><input type="hidden" name="acao" value="excluir">
+    <div class="sl-card-cab"><h2><i class="bi bi-trash3" style="background:var(--vermelho-claro);color:var(--vermelho)"></i>Excluir turma</h2></div>
+    <div class="sl-card-corpo">
+        <p class="text-secondary" style="font-size:.9rem">Remove a turma <b class="text-body"><?= e($turma['turma']) ?></b>, os <?= count($alunos) ?> aluno(s) e todas as médias do banco de dados. As declarações já baixadas não são afetadas.</p>
+        <div class="sl-aviso erro"><i class="bi bi-exclamation-octagon-fill"></i><span>Essa ação não pode ser desfeita.</span></div>
+        <div class="dc-card-pe"><button class="btn btn-perigo" type="submit" data-confirmar="A turma <?= e($turma['turma']) ?> e todos os alunos dela serão apagados. Não dá para desfazer." data-titulo="Excluir turma?"><i class="bi bi-trash3"></i>Excluir turma</button></div>
+    </div>
+</form>
+</div>
+</div>
 <div class="sl-card sl-lista">
     <div class="sl-card-cab"><h2><i class="bi bi-people"></i>Alunos e médias</h2><small>Notas em vermelho estão abaixo de <?= e(formatar_nota($minima)) ?>.</small></div>
     <div class="sl-tab-rolar">
@@ -91,30 +118,4 @@ topo($turma['turma'], trim($turma['escola'] . ' · ' . $turma['ano_letivo'] . ' 
     </div>
 </div>
 
-<div class="row g-3">
-<div class="col-lg-8">
-<form method="post" class="sl-card">
-    <?= csrf_campo() ?><input type="hidden" name="acao" value="editar">
-    <div class="sl-card-cab"><h2><i class="bi bi-building"></i>Dados da turma</h2></div>
-    <div class="sl-card-corpo">
-        <div class="row g-3">
-            <div class="col-md-4"><label class="form-label">Turma</label><input class="form-control" type="text" name="turma" value="<?= e($turma['turma']) ?>" required></div>
-            <div class="col-md-3"><label class="form-label">Ano letivo</label><input class="form-control" type="text" name="ano_letivo" value="<?= e($turma['ano_letivo']) ?>"></div>
-            <div class="col-md-5"><label class="form-label">Escola</label><input class="form-control" type="text" name="escola" value="<?= e($turma['escola']) ?>"></div>
-            <div class="col-12"><button class="btn btn-primary" type="submit"><i class="bi bi-check2"></i>Salvar</button></div>
-        </div>
-    </div>
-</form>
-</div>
-<div class="col-lg-4">
-<form method="post" class="sl-card">
-    <?= csrf_campo() ?><input type="hidden" name="acao" value="excluir">
-    <div class="sl-card-cab"><h2><i class="bi bi-trash3" style="background:var(--vermelho-claro);color:var(--vermelho)"></i>Excluir turma</h2></div>
-    <div class="sl-card-corpo">
-        <p class="text-secondary" style="font-size:.9rem">Remove a turma, os alunos e as médias do banco de dados.</p>
-        <button class="btn btn-perigo w-100" type="submit" data-confirmar="A turma <?= e($turma['turma']) ?> e todos os alunos dela serão apagados. Não dá para desfazer." data-titulo="Excluir turma?"><i class="bi bi-trash3"></i>Excluir turma</button>
-    </div>
-</form>
-</div>
-</div>
 <?php rodape();

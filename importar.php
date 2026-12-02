@@ -14,13 +14,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     foreach ($form as $k => $_) {
         $form[$k] = trim((string)($_POST[$k] ?? ''));
     }
-    if (!empty($_FILES['arquivo']['tmp_name']) && is_uploaded_file($_FILES['arquivo']['tmp_name'])) {
-        $form['texto'] = (string)file_get_contents($_FILES['arquivo']['tmp_name']);
-    }
 
     try {
         if ($form['texto'] === '') {
-            throw new InvalidArgumentException('Cole o JSON ou envie um arquivo .json.');
+            throw new InvalidArgumentException('Cole na caixa o JSON que a IA devolveu.');
         }
         [$gerais, $alunos, $avisos] = ler_json($form['texto']);
 
@@ -62,57 +59,74 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-topo('Importar turma', 'Cole o JSON que a IA gerou a partir dos boletins.'); ?>
+topo('Gerar Declarações', 'Cole a resposta da IA e o sistema preenche a declaração de cada aluno.'); ?>
 
-<form method="post" enctype="multipart/form-data">
+<form method="post" id="formGerar">
 <?= csrf_campo() ?>
 <div class="sl-ia">
     <div class="sl-ia-topo">
-        <span class="sl-ia-ic"><i class="bi bi-stars"></i></span>
-        <div class="sl-ia-tit"><h2>Importar com a IA</h2><p>Os boletins viram médias por disciplina, e o sistema preenche a declaração de cada aluno.</p></div>
+        <span class="sl-ia-ic"><i class="bi bi-file-earmark-text"></i></span>
+        <div class="sl-ia-tit"><h2>Gerar Declarações</h2><p>A IA lê os boletins e calcula as médias do 1º ao 3º período; o sistema preenche as declarações.</p></div>
         <ol class="sl-ia-passos">
             <li><b>1</b><span><strong>Copie o prompt</strong> e cole na IA com os boletins</span></li>
-            <li><b>2</b><span><strong>Cole o JSON</strong> que ela devolver aqui embaixo</span></li>
-            <li><b>3</b><span><strong>Confira a turma</strong> e baixe as declarações</span></li>
+            <li><b>2</b><span><strong>Cole a resposta</strong> (o JSON) na caixa abaixo</span></li>
+            <li><b>3</b><span><strong>Gerar Declarações</strong> e baixe em PDF ou Word</span></li>
         </ol>
     </div>
     <div class="sl-ia-corpo">
-        <div class="sl-ia-acoes" style="margin:0 0 14px">
+        <label class="form-label" for="json">Resposta da IA</label>
+        <div class="sl-ia-cola dc-cola<?= $form['texto'] !== '' ? ' aberta' : '' ?>" id="caixaCola">
+            <i class="bi bi-clipboard-check"></i>
+            <textarea class="form-control sl-ia-texto" id="json" name="texto" rows="1" spellcheck="false"
+                      placeholder="Clique aqui e cole (Ctrl+V) o JSON que a IA devolveu…"><?= e($form['texto']) ?></textarea>
+            <span class="dc-cola-info" id="colaInfo" hidden></span>
+        </div>
+        <div class="sl-ia-acoes">
             <button type="button" class="btn btn-light" id="copiarPrompt"><i class="bi bi-clipboard"></i><span>Copiar prompt para a IA</span></button>
-            <button type="button" class="btn btn-light" data-bs-toggle="collapse" data-bs-target="#verPrompt"><i class="bi bi-eye"></i>Ver prompt</button>
+            <button class="btn btn-primary sl-ia-preencher" type="submit"><i class="bi bi-file-earmark-text"></i>Gerar Declarações</button>
         </div>
-        <div class="collapse" id="verPrompt"><pre class="dc-prompt" id="prompt"><?= e(prompt_ia()) ?></pre></div>
-        <div class="sl-ia-cola">
-            <i class="bi bi-braces"></i>
-            <textarea class="form-control sl-ia-texto" name="texto" rows="10" placeholder='{"turma": "9º Ano A", "alunos": [ ... ]}'><?= e($form['texto']) ?></textarea>
-        </div>
-        <div class="row g-3 mt-1">
-            <div class="col-md-6">
-                <label class="form-label" for="arquivo">…ou envie o arquivo .json</label>
-                <input class="form-control" type="file" id="arquivo" name="arquivo" accept=".json,application/json,text/plain">
-            </div>
-        </div>
+        <template id="prompt"><?= e(prompt_ia()) ?></template>
     </div>
 </div>
 
 <div class="sl-card">
-    <div class="sl-card-cab"><h2><i class="bi bi-building"></i>Dados da turma</h2><small>Se ficar vazio, usa o que veio no JSON.</small></div>
+    <div class="sl-card-cab"><h2><i class="bi bi-building"></i>Dados da turma</h2><small>Opcional: se ficar vazio, usa o que veio no JSON.</small></div>
     <div class="sl-card-corpo">
         <div class="row g-3">
             <div class="col-md-4"><label class="form-label" for="turma">Turma</label><input class="form-control" type="text" id="turma" name="turma" value="<?= e($form['turma']) ?>" placeholder="9º Ano A"></div>
             <div class="col-md-2"><label class="form-label" for="ano_letivo">Ano letivo</label><input class="form-control" type="text" id="ano_letivo" name="ano_letivo" value="<?= e($form['ano_letivo']) ?>"></div>
             <div class="col-md-6"><label class="form-label" for="escola">Escola (vai na declaração)</label><input class="form-control" type="text" id="escola" name="escola" value="<?= e($form['escola']) ?>"></div>
         </div>
-        <div class="sl-ia-acoes"><button class="btn btn-primary sl-ia-preencher" type="submit"><i class="bi bi-cloud-arrow-up"></i>Importar turma</button></div>
     </div>
 </div>
 </form>
 <script>
-document.getElementById('copiarPrompt').addEventListener('click', function () {
-    navigator.clipboard.writeText(document.getElementById('prompt').textContent).then(() => {
-        this.querySelector('span').textContent = 'Prompt copiado!'; this.querySelector('i').className = 'bi bi-check2';
-        setTimeout(() => { this.querySelector('span').textContent = 'Copiar prompt para a IA'; this.querySelector('i').className = 'bi bi-clipboard'; }, 2500);
+(() => {
+  const caixa = document.getElementById('caixaCola'), ta = document.getElementById('json'), info = document.getElementById('colaInfo');
+  const abrir = () => caixa.classList.add('aberta');
+  const ajustar = () => {
+    if (!ta.value.trim() && document.activeElement !== ta) caixa.classList.remove('aberta');
+    const t = ta.value.trim();
+    if (!t) { info.hidden = true; return; }
+    try { const j = JSON.parse(t.replace(/^```(?:json)?|```$/g, '').trim()); const l = Array.isArray(j) ? j : (j.alunos || []);
+          info.hidden = false; info.className = 'dc-cola-info ok'; info.innerHTML = '<i class="bi bi-check-circle-fill"></i>' + l.length + ' aluno(s) encontrados' + (j.turma ? ' · ' + j.turma : '');
+    } catch (e) { info.hidden = false; info.className = 'dc-cola-info'; info.innerHTML = '<i class="bi bi-info-circle"></i>Colado. Se a IA escreveu algo antes do JSON, apague esse texto.'; }
+  };
+  ta.addEventListener('focus', abrir);
+  ta.addEventListener('paste', () => { abrir(); setTimeout(ajustar, 0); });
+  ta.addEventListener('input', ajustar);
+  ta.addEventListener('blur', ajustar);
+  if (ta.value.trim()) ajustar();
+  document.getElementById('formGerar').addEventListener('submit', e => {
+    if (!ta.value.trim()) { e.preventDefault(); abrir(); ta.focus(); }
+  });
+  const bt = document.getElementById('copiarPrompt');
+  bt.addEventListener('click', () => {
+    navigator.clipboard.writeText(document.getElementById('prompt').content.textContent).then(() => {
+      bt.querySelector('span').textContent = 'Prompt copiado!'; bt.querySelector('i').className = 'bi bi-check2';
+      setTimeout(() => { bt.querySelector('span').textContent = 'Copiar prompt para a IA'; bt.querySelector('i').className = 'bi bi-clipboard'; }, 2500);
     });
-});
+  });
+})();
 </script>
 <?php rodape();

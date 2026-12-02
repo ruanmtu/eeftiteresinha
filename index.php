@@ -15,7 +15,7 @@ $semMatricula = (int)q("SELECT COUNT(*) FROM alunos WHERE matricula = ''")->fetc
 $ultima = $turmas[0]['criado_em'] ?? null;
 
 topo('Turmas', 'Turmas importadas e declarações prontas para baixar.',
-     '<a class="btn btn-primary" href="importar.php"><i class="bi bi-stars"></i>Importar turma</a>'); ?>
+     '<a class="btn btn-primary" href="importar.php"><i class="bi bi-file-earmark-text"></i>Gerar Declarações</a>'); ?>
 
 <div class="sl-kpis">
     <a class="sl-kpi" href="index.php"><span class="sl-kpi-ic"><i class="bi bi-collection"></i></span><div><small>Turmas</small><b><?= count($turmas) ?></b><em>importadas no sistema</em></div></a>
@@ -28,7 +28,7 @@ topo('Turmas', 'Turmas importadas e declarações prontas para baixar.',
     <div class="sl-card-cab"><h2><i class="bi bi-collection"></i>Turmas importadas</h2><small><?= count($turmas) ?> turma(s)</small></div>
     <?php if (!$turmas): ?>
         <div class="sl-vazio"><i class="bi bi-inbox"></i><b>Nenhuma turma ainda</b>Importe o JSON gerado pela IA a partir dos boletins.<br><br>
-            <a class="btn btn-primary" href="importar.php"><i class="bi bi-stars"></i>Importar a primeira turma</a></div>
+            <a class="btn btn-primary" href="importar.php"><i class="bi bi-file-earmark-text"></i>Gerar as primeiras declarações</a></div>
     <?php else: ?>
     <div class="sl-tab-rolar">
     <table class="sl-tab cartoes">

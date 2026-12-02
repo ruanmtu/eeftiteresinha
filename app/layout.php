@@ -33,7 +33,7 @@ function topo(string $titulo, string $subtitulo = '', string $acoes_cab = ''): v
     $menu = [
         'Declarações' => [
             ['index.php', 'grid-1x2', 'Turmas', $total],
-            ['importar.php', 'stars', 'Importar com a IA', 0],
+            ['importar.php', 'file-earmark-text', 'Gerar Declarações', 0],
         ],
         'Minha conta' => [
             ['configuracoes.php#senha', 'key', 'Trocar senha', 0],
@@ -94,12 +94,12 @@ function topo(string $titulo, string $subtitulo = '', string $acoes_cab = ''): v
         <div class="pn-largura pn-barra-linha">
             <a class="pn-logo sl-cabmarca" href="index.php" aria-label="Declarações · página inicial"><img src="assets/img/logo-branca.png" alt="EEEP Venceslau Vieira Batista" width="1400" height="451"><span class="sl-marca-sel">Declarações <b><?= date('Y') ?></b></span></a>
             <nav class="pn-atalhos" aria-label="Atalhos">
-                <?php foreach ([['index.php', 'house-door', 'Turmas'], ['importar.php', 'stars', 'Importar']] as [$h, $i, $r]): ?>
+                <?php foreach ([['index.php', 'house-door', 'Turmas'], ['importar.php', 'file-earmark-text', 'Gerar Declarações']] as [$h, $i, $r]): ?>
                     <a href="<?= $h ?>" class="<?= $aqui === $h ? 'ativo' : '' ?>"><i class="bi bi-<?= $i ?>"></i><span><?= $r ?></span></a>
                 <?php endforeach; ?>
             </nav>
             <div class="ms-auto">
-                <a class="btn sino-btn" href="importar.php" title="Importar turma" aria-label="Importar turma"><i class="bi bi-cloud-arrow-up"></i></a>
+                <a class="btn sino-btn" href="importar.php" title="Gerar Declarações" aria-label="Gerar Declarações"><i class="bi bi-file-earmark-text"></i></a>
             </div>
             <button class="pn-menu-btn" type="button" data-bs-toggle="offcanvas" data-bs-target="#menuLateral" aria-controls="menuLateral" aria-label="Abrir o menu completo">
                 <span class="pn-menu-ic"><i class="bi bi-list"></i></span><span class="pn-menu-txt">Menu</span>
@@ -166,7 +166,7 @@ function rodape(): void
             </div>
             <nav class="rodape-col" aria-label="Declarações">
                 <h3>Declarações <?= date('Y') ?></h3>
-                <?php foreach ([['grid-1x2', 'Turmas', 'index.php'], ['stars', 'Importar com a IA', 'importar.php'], ['person-badge', 'Usuários', 'usuarios.php'], ['sliders', 'Configurações', 'configuracoes.php']] as [$ic, $r, $h]): ?>
+                <?php foreach ([['grid-1x2', 'Turmas', 'index.php'], ['file-earmark-text', 'Gerar Declarações', 'importar.php'], ['person-badge', 'Usuários', 'usuarios.php'], ['sliders', 'Configurações', 'configuracoes.php']] as [$ic, $r, $h]): ?>
                     <a href="<?= $h ?>"><span class="rd-i"><i class="bi bi-<?= $ic ?>"></i></span><?= $r ?></a>
                 <?php endforeach; ?>
             </nav>

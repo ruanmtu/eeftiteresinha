@@ -11,3 +11,19 @@
   .sl-gerar2-grade .g-data { grid-column: 1 / -1; }
   .sl-kpi b { font-size: 1.6rem; }
 }
+
+/* Caixa de colar a resposta da IA: fininha, abre ao clicar/colar */
+.dc-cola .sl-ia-texto { height: 54px; min-height: 0; padding-top: 15px; padding-bottom: 13px; overflow: hidden; resize: none; white-space: pre;
+  border-radius: 14px; background: #fbfdfb; cursor: text; transition: height .25s ease, border-color .15s, box-shadow .15s, background .15s; }
+.dc-cola .sl-ia-texto::placeholder { color: #7a9583; font-family: var(--fonte, "Plus Jakarta Sans"), system-ui, sans-serif; font-size: .92rem; }
+.dc-cola:hover .sl-ia-texto { border-color: var(--verde); background: #fff; }
+.dc-cola > i { top: 15px; }
+.dc-cola.aberta .sl-ia-texto { height: 260px; overflow: auto; white-space: pre-wrap; background: #fff; resize: vertical; }
+.dc-cola-info { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; font-size: .82rem; font-weight: 600; color: var(--cinza); }
+.dc-cola-info.ok { color: var(--verde); }
+.dc-cola-info[hidden] { display: none; }
+.sl-ia-acoes #copiarPrompt { border: 1px solid var(--borda); }
+@media (max-width: 575.98px) { .sl-ia-acoes .btn { flex: 1 1 100%; } }
+.dc-par .sl-card { display: flex; flex-direction: column; }
+.dc-par .sl-card-corpo { flex: 1; display: flex; flex-direction: column; }
+.dc-par .dc-card-pe { margin-top: auto; padding-top: 18px; }
