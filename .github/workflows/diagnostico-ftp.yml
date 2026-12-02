@@ -21,6 +21,6 @@ jobs:
           echo "### onde o login cai"; L "pwd"
           echo "### raiz do login"; L "cls -la" | head -40
           echo "### public_html"; L "cls -la public_html/" | head -60
-          echo "### public_html/public_html"; L "cls -la public_html/public_html/" | head -30
+          echo "### .git na raiz?"; L "cls -d .git" ; echo "### app/"; L "cls -la app/" | head -20; echo "### assets/"; L "cls -la assets/ assets/css/" | head -20
           echo "### procurando o sistema (index.php + importar.php) até 4 níveis"
           L "find -d 4 ." | grep -E "(importar\.php|configurar\.php|default\.php|\.ftp-deploy-sync-state\.json)$" | head -40
