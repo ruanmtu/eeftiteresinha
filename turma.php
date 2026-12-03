@@ -48,7 +48,7 @@ topo($turma['turma'], trim($turma['escola'] . ' · ' . $turma['ano_letivo'] . ' 
     <input type="hidden" name="turma" value="<?= $id ?>">
     <div class="sl-gerar2-topo">
         <span class="sl-gerar2-ic"><i class="bi bi-file-earmark-word"></i></span>
-        <div><h2>Gerar declarações</h2><p>No modelo da escola, em PDF ou Word, uma declaração por página.</p></div>
+        <div><h2>Gerar declarações</h2><p>No modelo da escola, uma por página. O PDF abre numa nova guia: é só apertar Ctrl+P para imprimir.</p></div>
     </div>
     <div class="sl-gerar2-corpo">
         <?php if ($faltas): ?><div class="sl-aviso atencao"><i class="bi bi-exclamation-triangle-fill"></i><span><b><?= $faltas ?> aluno(s)</b> com matrícula ou média faltando (traço vermelho na tabela). Complete em Editar antes de imprimir.</span></div><?php endif; ?>
@@ -56,9 +56,8 @@ topo($turma['turma'], trim($turma['escola'] . ' · ' . $turma['ano_letivo'] . ' 
             <div class="g-data"><label class="form-label" for="data"><i class="bi bi-calendar3"></i>Data da declaração</label><input class="form-control" type="date" id="data" name="data" value="<?= date('Y-m-d') ?>"></div>
         </div>
         <div class="sl-gerar2-acoes">
-            <button class="btn btn-primary sl-gerar2-btn" type="submit" formaction="declaracao.php" name="pdf" value="1"><i class="bi bi-file-earmark-pdf"></i>Baixar PDF</button>
+            <button class="btn btn-primary sl-gerar2-btn" type="submit" formaction="declaracao.php" formtarget="_blank"><i class="bi bi-file-earmark-pdf"></i>Abrir PDF</button>
             <button class="btn btn-primary sl-gerar2-btn" type="submit"><i class="bi bi-file-earmark-word"></i>Baixar Word</button>
-            <button class="btn btn-light sl-gerar2-btn" style="box-shadow:none!important" type="submit" formaction="declaracao.php"><i class="bi bi-printer"></i>Ver e imprimir</button>
             <button class="btn btn-light sl-gerar2-btn" style="box-shadow:none!important" type="submit" name="zip" value="1"><i class="bi bi-file-zip"></i>Word separado (.zip)</button>
         </div>
     </div>
@@ -92,7 +91,11 @@ topo($turma['turma'], trim($turma['escola'] . ' · ' . $turma['ano_letivo'] . ' 
 </div>
 </div>
 <div class="sl-card sl-lista">
-    <div class="sl-card-cab"><h2><i class="bi bi-people"></i>Alunos e médias</h2><small>Notas em vermelho estão abaixo de <?= e(formatar_nota($minima)) ?>.</small></div>
+    <div class="sl-card-cab dc-cab-busca">
+        <h2><i class="bi bi-people"></i>Alunos e médias</h2>
+        <div class="dc-busca"><i class="bi bi-search"></i><input class="form-control" type="search" id="buscaAluno" placeholder="Procurar aluno pelo nome ou matrícula…" aria-label="Procurar aluno" autocomplete="off"></div>
+        <small id="contaAlunos"><?= count($alunos) ?> aluno(s)</small>
+    </div>
     <div class="sl-tab-rolar">
     <table class="sl-tab dc-medias">
         <thead><tr><th>Aluno</th><th>Matrícula SIGE</th>
@@ -100,22 +103,35 @@ topo($turma['turma'], trim($turma['escola'] . ' · ' . $turma['ano_letivo'] . ' 
             <th class="num">Ações</th></tr></thead>
         <tbody>
         <?php foreach ($alunos as $a): $m = medias_do_aluno((int)$a['id']); ?>
-            <tr>
-                <td><a class="sl-cand" href="aluno.php?id=<?= (int)$a['id'] ?>" style="--cc:#13692a;min-width:220px"><span class="sl-cand-av"><?= e(iniciais($a['nome'])) ?></span><span class="sl-cand-txt"><b><?= e($a['nome']) ?></b></span></a></td>
+            <tr data-busca="<?= e(mb_strtolower($a['nome'] . ' ' . $a['matricula'])) ?>">
+                <td><a class="dc-nome" href="aluno.php?id=<?= (int)$a['id'] ?>"><?= e($a['nome']) ?></a></td>
                 <td><?= $a['matricula'] !== '' ? '<span class="sl-insc-tag">' . e($a['matricula']) . '</span>' : '<span class="dc-falta" title="Sem matrícula">—</span>' ?></td>
                 <?php foreach (DISCIPLINAS as $k => $nome): ?>
                     <td class="num"><?php if (!isset($m[$k])): ?><span class="dc-falta" title="Sem média em <?= e($nome) ?>">—</span><?php else: ?><span class="sl-media<?= $m[$k] < $minima ? ' dc-baixa' : '' ?>"><?= e(formatar_nota($m[$k])) ?></span><?php endif; ?></td>
                 <?php endforeach; ?>
                 <td class="num" style="white-space:nowrap">
                     <a class="sl-acao" href="aluno.php?id=<?= (int)$a['id'] ?>" title="Editar"><i class="bi bi-pencil"></i></a>
-                    <a class="sl-imprimir" href="declaracao.php?aluno=<?= (int)$a['id'] ?>&amp;pdf=1" title="Baixar PDF"><i class="bi bi-file-earmark-pdf"></i></a>
+                    <a class="sl-imprimir" href="declaracao.php?aluno=<?= (int)$a['id'] ?>" target="_blank" rel="noopener" title="Abrir PDF"><i class="bi bi-file-earmark-pdf"></i></a>
                     <a class="sl-imprimir" href="baixar.php?aluno=<?= (int)$a['id'] ?>" title="Baixar Word"><i class="bi bi-file-earmark-word"></i></a>
                 </td>
             </tr>
         <?php endforeach; ?>
+            <tr id="nenhumAluno" hidden><td colspan="<?= count(DISCIPLINAS) + 3 ?>" class="text-center text-secondary py-4"><i class="bi bi-search me-1"></i>Nenhum aluno encontrado.</td></tr>
         </tbody>
     </table>
     </div>
 </div>
 
+<script>
+(() => {
+  const b = document.getElementById('buscaAluno'); if (!b) return;
+  const sa = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  const linhas = [...document.querySelectorAll('tr[data-busca]')], conta = document.getElementById('contaAlunos'), nada = document.getElementById('nenhumAluno');
+  b.addEventListener('input', () => {
+    const q = sa(b.value); let n = 0;
+    linhas.forEach(tr => { const ok = !q || sa(tr.dataset.busca).includes(q); tr.hidden = !ok; if (ok) n++; });
+    nada.hidden = n > 0; conta.textContent = q ? n + ' de ' + linhas.length + ' aluno(s)' : linhas.length + ' aluno(s)';
+  });
+})();
+</script>
 <?php rodape();

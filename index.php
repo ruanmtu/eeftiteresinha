@@ -43,7 +43,7 @@ topo('Turmas', 'Turmas importadas e declarações prontas para baixar.',
                 <td data-c="Importada"><?= e(date('d/m/Y H:i', strtotime($t['criado_em']))) ?></td>
                 <td class="num">
                     <a class="sl-acao" href="turma.php?id=<?= (int)$t['id'] ?>" title="Abrir turma"><i class="bi bi-eye"></i></a>
-                    <a class="sl-imprimir" href="declaracao.php?turma=<?= (int)$t['id'] ?>&amp;pdf=1" title="Baixar declarações em PDF"><i class="bi bi-file-earmark-pdf"></i></a>
+                    <a class="sl-imprimir" href="declaracao.php?turma=<?= (int)$t['id'] ?>" target="_blank" rel="noopener" title="Abrir declarações em PDF"><i class="bi bi-file-earmark-pdf"></i></a>
                     <a class="sl-imprimir" href="baixar.php?turma=<?= (int)$t['id'] ?>" title="Baixar declarações em Word"><i class="bi bi-file-earmark-word"></i></a>
                 </td>
             </tr>

@@ -4,7 +4,14 @@
    topo($titulo, $subtitulo, $acoes_cab) abre a página; rodape() fecha. */
 declare(strict_types=1);
 
-const VERSAO = '1.1';
+const VERSAO = '1.2';
+
+/** Endereço de um arquivo de assets que muda quando o arquivo muda (o navegador nunca usa cópia velha). */
+function asset(string $caminho): string
+{
+    $arq = __DIR__ . '/../' . $caminho;
+    return $caminho . '?v=' . (is_file($arq) ? filemtime($arq) : VERSAO);
+}
 
 function cabeca_html(string $titulo): void
 { ?>
@@ -53,9 +60,9 @@ function topo(string $titulo, string $subtitulo = '', string $acoes_cab = ''): v
 <head>
 <?php cabeca_html($titulo); ?>
 <link href="assets/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
-<link href="assets/css/escola.css?v=<?= VERSAO ?>" rel="stylesheet">
-<link href="assets/css/selecao.css?v=<?= VERSAO ?>" rel="stylesheet">
-<link href="assets/css/declaracoes.css?v=<?= VERSAO ?>" rel="stylesheet">
+<link href="<?= asset('assets/css/escola.css') ?>" rel="stylesheet">
+<link href="<?= asset('assets/css/selecao.css') ?>" rel="stylesheet">
+<link href="<?= asset('assets/css/declaracoes.css') ?>" rel="stylesheet">
 </head>
 <body class="painel com-trilho">
 
@@ -236,8 +243,8 @@ function tela_entrada(string $titulo, string $caixa): void
 <html lang="pt-br">
 <head>
 <?php cabeca_html($titulo); ?>
-<link href="assets/css/escola.css?v=<?= VERSAO ?>" rel="stylesheet">
-<link href="assets/css/login.css?v=<?= VERSAO ?>" rel="stylesheet">
+<link href="<?= asset('assets/css/escola.css') ?>" rel="stylesheet">
+<link href="<?= asset('assets/css/login.css') ?>" rel="stylesheet">
 </head>
 <body>
 <main class="lx">
