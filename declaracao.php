@@ -47,7 +47,7 @@ $n = fn(string $v) => '<b>' . e($v) . '</b>';
     <p class="vazio">&nbsp;</p>
     <p class="j">Declaro para os devidos fins que o(a) aluno(a) <?= $n($c['nome']) ?>,</p>
     <p class="j">está regularmente matriculado(a) na Escola <?= $n($c['escola']) ?>,</p>
-    <p class="j">matrícula SIGE nº <?= $n($c['matricula']) ?> <i>(somente para escolas públicas)</i>, no 9º ano do Ensino Fundamental, atualmente, cursando o último bimestre letivo. Dessa forma, informamos a média aritmética de todos os componentes curriculares cursados pelo(a) referido(a) estudante até o último bimestre do corrente ano letivo.</p>
+    <p class="j">matrícula SIGE nº <?= $n($c['matricula']) ?>, no 9º ano do Ensino Fundamental, atualmente, cursando o último bimestre letivo. Dessa forma, informamos a média aritmética de todos os componentes curriculares cursados pelo(a) referido(a) estudante até o último bimestre do corrente ano letivo.</p>
     <table class="dc-tab">
         <colgroup><col style="width:85.9mm"><col style="width:54.1mm"></colgroup>
         <thead><tr><th>DISCIPLINAS</th><th>MÉDIA DAS NOTAS DO 9º<br>ANO ATÉ O ÚLTIMO<br>BIMESTRE</th></tr></thead>
